@@ -14,6 +14,7 @@
   --pink-deep: #b73561;
   --pink-soft: #f7cbd8;
   --ink: #693246;
+  --rose-glow: rgba(215, 83, 125, .22);
 }
 
 * {
@@ -42,9 +43,33 @@ button:focus-visible {
   min-height: 100svh;
   justify-content: center;
   overflow: hidden;
+  isolation: isolate;
   background:
-    radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, .9) 0%, rgba(255, 250, 252, .6) 35%, transparent 68%),
+    radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, .92) 0%, rgba(255, 250, 252, .64) 35%, transparent 68%),
     linear-gradient(155deg, #fff4f7 0%, #fde8ef 48%, #f8cddd 100%);
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  pointer-events: none;
+  content: '';
+}
+
+.app-shell::before {
+  background:
+    radial-gradient(ellipse at 18% 28%, rgba(255, 255, 255, .74), transparent 24%),
+    radial-gradient(ellipse at 81% 37%, rgba(239, 157, 184, .3), transparent 27%),
+    radial-gradient(ellipse at 47% 84%, rgba(255, 255, 255, .52), transparent 29%);
+  filter: blur(26px);
+  animation: rose-aura 16s ease-in-out infinite alternate;
+}
+
+.app-shell::after {
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 47%, rgba(173, 68, 102, .07) 100%);
 }
 
 .app-content {
@@ -56,6 +81,7 @@ button:focus-visible {
   min-height: 100svh;
   flex-direction: column;
   padding: max(24px, env(safe-area-inset-top)) 25px max(18px, env(safe-area-inset-bottom));
+  perspective: 1400px;
 }
 
 .ambient-hearts {
@@ -69,7 +95,9 @@ button:focus-visible {
 .ambient-heart {
   position: absolute;
   color: #d65b82;
-  opacity: .16;
+  opacity: .2;
+  filter: drop-shadow(0 5px 7px rgba(183, 53, 97, .16));
+  transform-style: preserve-3d;
   animation: float-heart 8s ease-in-out infinite;
 }
 
@@ -86,6 +114,7 @@ button:focus-visible {
   font-size: clamp(24px, 7vw, 29px);
   font-weight: 700;
   letter-spacing: -.7px;
+  text-shadow: 0 3px 14px rgba(183, 53, 97, .13);
   text-align: center;
 }
 
@@ -108,6 +137,8 @@ button:focus-visible {
 .progress-dot.is-current {
   width: 22px;
   background: var(--pink);
+  box-shadow: 0 2px 9px var(--rose-glow);
+  transform: translateZ(10px);
 }
 
 .progress-dot.is-complete {
@@ -115,24 +146,38 @@ button:focus-visible {
 }
 
 .pin-screen {
+  position: relative;
   display: grid;
   flex: 1;
   place-items: center;
   padding: 18px 0 12px;
+  perspective: 1100px;
+  transform-style: preserve-3d;
   animation: step-enter .45s cubic-bezier(.2, .75, .3, 1) both;
 }
 
 .pin-card {
+  position: relative;
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: center;
   padding: 29px 22px 24px;
-  border: 1px solid rgba(255, 255, 255, .9);
+  border: 1px solid rgba(255, 255, 255, .94);
   border-radius: 29px;
-  background: rgba(255, 255, 255, .76);
-  box-shadow: 0 18px 46px rgba(153, 66, 94, .12);
+  background: linear-gradient(148deg, rgba(255, 255, 255, .96), rgba(255, 246, 249, .82));
+  box-shadow:
+    0 28px 55px rgba(153, 66, 94, .13),
+    0 9px 18px rgba(153, 66, 94, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .98);
   text-align: center;
+  transform-style: preserve-3d;
+  animation: pin-card-float 8s ease-in-out infinite;
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+
+.pin-card > * {
+  transform: translateZ(8px);
 }
 
 .pin-heart {
@@ -144,10 +189,13 @@ button:focus-visible {
   border: 1px solid rgba(207, 71, 114, .14);
   border-radius: 50%;
   background: linear-gradient(145deg, #fff4f7, #f8d7e2);
-  box-shadow: 0 8px 18px rgba(183, 53, 97, .12);
+  box-shadow:
+    0 11px 22px rgba(183, 53, 97, .17),
+    inset 0 2px 4px rgba(255, 255, 255, .88);
   color: #d34b76;
   font-size: 30px;
-  animation: heart-pulse 1.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+  animation: heart-depth 2.2s ease-in-out infinite;
 }
 
 .pin-card .screen-title {
@@ -186,7 +234,9 @@ button:focus-visible {
   border-radius: 18px;
   outline: none;
   background: #fffafd;
-  box-shadow: inset 0 2px 6px rgba(130, 53, 81, .05);
+  box-shadow:
+    inset 0 3px 8px rgba(130, 53, 81, .06),
+    0 5px 12px rgba(183, 53, 97, .06);
   color: #a63e62;
   font-family: 'DM Sans', sans-serif;
   font-size: 24px;
@@ -247,7 +297,9 @@ button:focus-visible {
   align-items: center;
   justify-items: center;
   padding: 18px 0 12px;
-  animation: step-enter .45s cubic-bezier(.2, .75, .3, 1) both;
+  perspective: 1300px;
+  transform-style: preserve-3d;
+  animation: step-enter .65s cubic-bezier(.18, .8, .25, 1) both;
 }
 
 .story-screen,
@@ -268,7 +320,10 @@ button:focus-visible {
   width: min(80%, 275px);
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 11px 11px rgba(151, 70, 96, .08));
+  filter: drop-shadow(0 17px 13px rgba(151, 70, 96, .15));
+  transform: perspective(900px) rotateX(2deg) translateZ(15px);
+  transform-style: preserve-3d;
+  animation: bear-float 5.5s ease-in-out infinite;
 }
 
 .story-title {
@@ -291,12 +346,18 @@ button:focus-visible {
   border: 1px solid rgba(255, 255, 255, .84);
   border-radius: 24px;
   background: rgba(255, 255, 255, .87);
-  box-shadow: 0 12px 30px rgba(154, 64, 94, .08);
+  box-shadow:
+    0 20px 34px rgba(154, 64, 94, .12),
+    0 5px 11px rgba(154, 64, 94, .06),
+    inset 0 1px 0 rgba(255, 255, 255, .96);
   color: #7d354f;
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.5;
+  transform: perspective(950px) rotateX(2deg) rotateY(-1.3deg) translateZ(11px);
+  transform-style: preserve-3d;
+  transition: transform .4s ease, box-shadow .4s ease;
 }
 
 .story-whisper {
@@ -343,7 +404,20 @@ button:focus-visible {
   border: 1px solid rgba(222, 157, 176, .35);
   border-radius: 18px;
   background: rgba(255, 255, 255, .7);
-  box-shadow: 0 8px 20px rgba(153, 66, 94, .06);
+  box-shadow:
+    0 16px 27px rgba(153, 66, 94, .09),
+    0 5px 10px rgba(153, 66, 94, .05),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  transform-style: preserve-3d;
+  animation: note-float 5.8s ease-in-out infinite;
+}
+
+.love-note-card:nth-child(2) {
+  animation-delay: -1.9s;
+}
+
+.love-note-card:nth-child(3) {
+  animation-delay: -3.8s;
 }
 
 .love-note-icon {
@@ -355,6 +429,8 @@ button:focus-visible {
   background: #ffedf2;
   color: #cb5278;
   font-size: 19px;
+  box-shadow: 0 6px 12px rgba(203, 82, 120, .15);
+  transform: translateZ(15px);
 }
 
 .love-note-card h2,
@@ -399,7 +475,12 @@ button:focus-visible {
   border: 1px solid rgba(222, 157, 176, .32);
   border-radius: 17px;
   background: rgba(255, 255, 255, .72);
-  box-shadow: 0 7px 17px rgba(153, 66, 94, .05);
+  box-shadow:
+    0 12px 22px rgba(153, 66, 94, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  transform: perspective(950px) rotateX(1deg) translateZ(6px);
+  transform-style: preserve-3d;
+  transition: transform .35s ease, box-shadow .35s ease;
 }
 
 .action-number {
@@ -438,7 +519,8 @@ button:focus-visible {
   font-size: 68px;
   line-height: 1;
   filter: drop-shadow(0 8px 12px rgba(188, 58, 97, .17));
-  animation: heart-pulse 1.7s ease-in-out infinite;
+  transform-style: preserve-3d;
+  animation: heart-depth 2.4s ease-in-out infinite;
 }
 
 .worth-message {
@@ -456,12 +538,14 @@ button:focus-visible {
   padding: 14px 19px;
   border: 1px solid rgba(222, 157, 176, .35);
   border-radius: 18px;
-  background: rgba(255, 255, 255, .68);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .87), rgba(255, 247, 250, .72));
   color: #9c4260;
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 14px;
   font-style: italic;
   line-height: 1.5;
+  box-shadow: 0 16px 27px rgba(153, 66, 94, .09), inset 0 1px 0 #fff;
+  transform: perspective(900px) rotateX(2deg) translateZ(12px);
 }
 
 .worth-flourish {
@@ -514,6 +598,7 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  perspective: 1200px;
 }
 
 .envelope-button {
@@ -526,7 +611,7 @@ button:focus-visible {
   border: 0;
   background: transparent;
   cursor: pointer;
-  perspective: 700px;
+  perspective: 950px;
   transform-style: preserve-3d;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
@@ -544,7 +629,10 @@ button:focus-visible {
   border: 1px solid #e8a4b4;
   border-radius: 12px;
   background: linear-gradient(145deg, #f8b6c8, #ee8fa9);
-  box-shadow: 0 16px 27px rgba(159, 61, 93, .2);
+  box-shadow:
+    0 23px 34px rgba(159, 61, 93, .23),
+    0 7px 13px rgba(159, 61, 93, .12),
+    inset 0 2px 4px rgba(255, 255, 255, .5);
 }
 
 .envelope-body::before,
@@ -578,8 +666,9 @@ button:focus-visible {
   background: #f9c4d1;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
+  transform-style: preserve-3d;
   backface-visibility: hidden;
-  transition: transform .75s cubic-bezier(.2, .7, .2, 1);
+  transition: transform .9s cubic-bezier(.2, .75, .2, 1);
 }
 
 .envelope-seal {
@@ -594,11 +683,13 @@ button:focus-visible {
   border: 3px solid rgba(255, 235, 239, .76);
   border-radius: 50%;
   background: #cf4772;
-  box-shadow: 0 3px 9px rgba(131, 43, 74, .2);
+  box-shadow:
+    0 7px 13px rgba(131, 43, 74, .24),
+    inset 0 2px 3px rgba(255, 255, 255, .4);
   color: white;
   font-size: 21px;
-  transform: translateX(-50%);
-  transition: opacity .25s ease, transform .3s ease;
+  transform: translateX(-50%) translateZ(18px);
+  transition: opacity .3s ease, transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 
 .letter-peek {
@@ -614,10 +705,11 @@ button:focus-visible {
   padding: 9px 10px;
   border: 2px solid #d5ae6a;
   background: linear-gradient(145deg, #fff8e9, #f9edcf);
+  box-shadow: 0 13px 22px rgba(119, 71, 51, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
   color: #a55a66;
   font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
   transform: translateX(-50%);
-  transition: top .8s cubic-bezier(.2, .75, .25, 1) .18s;
+  transition: top .85s cubic-bezier(.2, .75, .25, 1) .14s, transform .85s cubic-bezier(.2, .75, .25, 1) .14s;
 }
 
 .letter-peek-heart {
@@ -645,11 +737,12 @@ button:focus-visible {
 .envelope-button.is-open .letter-peek {
   z-index: 3;
   top: -25px;
+  transform: translateX(-50%) translateZ(28px);
 }
 
 .envelope-button.is-open .envelope-seal {
   opacity: 0;
-  transform: translate(-50%, 12px) scale(.7);
+  transform: translate(-50%, 12px) translateZ(18px) scale(.7);
 }
 
 .envelope-caption {
@@ -682,9 +775,14 @@ button:focus-visible {
   background:
     linear-gradient(90deg, transparent 0 26px, rgba(225, 160, 157, .2) 26px 27px, transparent 27px),
     repeating-linear-gradient(0deg, #fff9ec 0, #fff9ec 31px, #f1e5ce 32px);
-  box-shadow: 0 16px 35px rgba(121, 67, 63, .14);
+  box-shadow:
+    0 24px 42px rgba(121, 67, 63, .17),
+    0 7px 15px rgba(121, 67, 63, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
   text-align: left;
-  transform: rotate(-.5deg);
+  transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) rotateZ(-.5deg) translateZ(10px);
+  transform-style: preserve-3d;
+  animation: letter-arrive .8s cubic-bezier(.2, .75, .25, 1) both;
 }
 
 .letter-eyebrow {
@@ -741,6 +839,8 @@ button:focus-visible {
   margin-top: 1px;
   font-size: 24px;
   text-align: right;
+  filter: drop-shadow(0 4px 5px rgba(114, 70, 56, .12));
+  transform: translateZ(18px);
 }
 
 .note-button {
@@ -826,6 +926,8 @@ button:focus-visible {
   background: transparent;
   color: #d63f70;
   cursor: pointer;
+  perspective: 700px;
+  transform-style: preserve-3d;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -834,12 +936,14 @@ button:focus-visible {
   font-size: 76px;
   line-height: 1;
   filter: drop-shadow(0 8px 10px rgba(176, 46, 88, .22));
-  animation: heart-pulse 1.5s ease-in-out infinite;
+  transform: translateZ(18px);
+  transform-style: preserve-3d;
+  animation: heart-depth 1.5s ease-in-out infinite;
   transition: transform .15s ease;
 }
 
 .heart-button:active .heart-glyph {
-  transform: scale(.85);
+  transform: translateZ(18px) scale(.85);
 }
 
 .heart-burst {
@@ -884,7 +988,8 @@ button:focus-visible {
   font-size: 120px;
   line-height: 1.05;
   filter: drop-shadow(0 14px 14px rgba(179, 48, 89, .22));
-  animation: heart-pulse 1.7s ease-in-out infinite;
+  transform-style: preserve-3d;
+  animation: heart-depth 2s ease-in-out infinite;
 }
 
 .final-sparkle {
@@ -942,6 +1047,7 @@ button:focus-visible {
 }
 
 .nav-button {
+  position: relative;
   min-width: 132px;
   min-height: 50px;
   padding: 0 22px;
@@ -949,7 +1055,8 @@ button:focus-visible {
   border-radius: 999px;
   font-size: 15px;
   font-weight: 700;
-  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, opacity .2s ease;
+  transform-style: preserve-3d;
+  transition: transform .28s ease, box-shadow .28s ease, background-color .28s ease, opacity .2s ease;
   cursor: pointer;
 }
 
@@ -971,7 +1078,8 @@ button:focus-visible {
 }
 
 .nav-button:not(:disabled):hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px) rotateX(5deg) translateZ(8px);
+  box-shadow: 0 12px 24px rgba(176, 50, 93, .26);
 }
 
 .nav-button:disabled {
@@ -993,18 +1101,48 @@ button:focus-visible {
 }
 
 @keyframes step-enter {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 20px, -38px) rotateX(6deg) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0) scale(1); }
 }
 
 @keyframes float-heart {
-  0%, 100% { transform: translateY(0) rotate(-8deg); }
-  50% { transform: translateY(-13px) rotate(8deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotateY(-13deg) rotateZ(-8deg); }
+  50% { transform: translate3d(0, -16px, 18px) rotateY(15deg) rotateZ(8deg); }
 }
 
 @keyframes heart-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.09); }
+}
+
+@keyframes heart-depth {
+  0%, 100% { transform: translateZ(8px) rotateY(-5deg) rotateX(4deg) scale3d(1, 1, 1); }
+  50% { transform: translateZ(25px) rotateY(7deg) rotateX(-3deg) scale3d(1.1, 1.1, 1.1); }
+}
+
+@keyframes rose-aura {
+  from { transform: translate3d(-1.5%, -1%, -15px) rotate(-2deg) scale(1); }
+  to { transform: translate3d(1.5%, 1%, 15px) rotate(2deg) scale(1.06); }
+}
+
+@keyframes pin-card-float {
+  0%, 100% { transform: perspective(1100px) rotateX(.6deg) rotateY(-.6deg) translate3d(0, 0, 0); }
+  50% { transform: perspective(1100px) rotateX(-.6deg) rotateY(.7deg) translate3d(0, -4px, 8px); }
+}
+
+@keyframes bear-float {
+  0%, 100% { transform: perspective(900px) rotateX(2deg) rotateY(-1deg) translate3d(0, 0, 15px); }
+  50% { transform: perspective(900px) rotateX(-1deg) rotateY(1deg) translate3d(0, -5px, 24px); }
+}
+
+@keyframes note-float {
+  0%, 100% { transform: perspective(900px) translate3d(0, 0, 0) rotateX(1deg) rotateY(-1deg); }
+  50% { transform: perspective(900px) translate3d(0, -5px, 12px) rotateX(-1deg) rotateY(1deg); }
+}
+
+@keyframes letter-arrive {
+  from { opacity: 0; transform: perspective(1000px) rotateX(12deg) rotateY(-4deg) translate3d(0, 14px, -45px); }
+  to { opacity: 1; transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) rotateZ(-.5deg) translateZ(10px); }
 }
 
 @keyframes burst-heart {
@@ -1016,6 +1154,38 @@ button:focus-visible {
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pin-card:hover {
+    animation: none;
+    box-shadow:
+      0 34px 65px rgba(153, 66, 94, .17),
+      0 11px 22px rgba(153, 66, 94, .09),
+      inset 0 1px 0 rgba(255, 255, 255, .98);
+    transform: rotateX(2deg) rotateY(-2deg) translateZ(12px);
+  }
+
+  .message-card:hover {
+    box-shadow: 0 25px 42px rgba(154, 64, 94, .16), inset 0 1px 0 #fff;
+    transform: perspective(950px) rotateX(0) rotateY(0) translateZ(20px);
+  }
+
+  .love-note-card:hover {
+    animation-play-state: paused;
+    transform: perspective(900px) translate3d(0, -8px, 20px) rotateX(4deg) rotateY(-3deg);
+  }
+
+  .action-card:hover {
+    box-shadow: 0 18px 30px rgba(153, 66, 94, .13), inset 0 1px 0 #fff;
+    transform: perspective(950px) rotateX(0) rotateY(-1deg) translateZ(14px);
+  }
+
+  .letter-card:hover {
+    animation: none;
+    box-shadow: 0 30px 48px rgba(121, 67, 63, .21), inset 0 1px 0 #fff;
+    transform: perspective(1000px) rotateX(0) rotateY(1deg) rotateZ(0) translateZ(18px);
+  }
 }
 
 @media (max-height: 720px) {
