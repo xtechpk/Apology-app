@@ -19,15 +19,19 @@ function isValidAnswers(answers) {
 }
 
 function getRedisConfig() {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const vercelKvUrl = process.env.KV_REST_API_URL;
+  const vercelKvToken = process.env.KV_REST_API_TOKEN;
+  const url = upstashUrl && upstashToken ? upstashUrl : vercelKvUrl;
+  const token = upstashUrl && upstashToken ? upstashToken : vercelKvToken;
   if (!url || !token) return null;
   return { url: url.replace(/\/+$/, ''), token };
 }
 
 async function redisPipeline(commands) {
   const config = getRedisConfig();
-  if (!config) throw new Error('Upstash Redis environment variables are missing.');
+  if (!config) throw new Error('Redis environment variables are missing.');
 
   const response = await fetch(`${config.url}/pipeline`, {
     method: 'POST',
@@ -38,7 +42,7 @@ async function redisPipeline(commands) {
     body: JSON.stringify(commands),
   });
 
-  if (!response.ok) throw new Error(`Upstash Redis returned status ${response.status}.`);
+  if (!response.ok) throw new Error(`Redis provider returned status ${response.status}.`);
 
   const results = await response.json();
   if (!Array.isArray(results) || results.some((result) => result.error)) {
@@ -158,7 +162,9 @@ export default async function handler(request, response) {
   }
 
   if (!getRedisConfig()) {
-    return response.status(503).json({ error: 'Quiz response storage is not configured.' });
+    return response.status(503).json({
+      error: 'Quiz response storage is not configured. Add the Redis environment variables in Vercel and redeploy.',
+    });
   }
 
   try {

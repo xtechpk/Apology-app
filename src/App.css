@@ -2004,6 +2004,12 @@ button:focus-visible {
   line-height: 1.5;
 }
 
+.quiz-save-actions {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
 .quiz-save-error,
 .admin-error {
   margin: 0;

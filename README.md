@@ -35,6 +35,6 @@ When a respondent reviews their quiz and chooses to save it, the selected answer
 
 To enable this on Vercel:
 
-1. Create an Upstash Redis database and connect it to the Vercel project. Ensure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are available to the deployment.
+1. Connect a Redis database to the Vercel project. Provide either `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` with `KV_REST_API_TOKEN`.
 2. Add `ADMIN_ACCESS_CODE` as a server-side Vercel environment variable. Keep it out of frontend code and redeploy after setting it.
 
