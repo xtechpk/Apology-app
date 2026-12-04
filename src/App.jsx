@@ -14,6 +14,8 @@ const content = {
     placeholder: '••••',
     submit: 'Unlock my surprise →',
     error: 'That code is not quite right. Try again, my love 💕',
+    checking: 'Checking code...',
+    adminError: 'Could not open the responses. Please try again.',
     hint: 'A tiny secret, just between us',
   },
   screenCount: 19,
@@ -49,7 +51,19 @@ const content = {
     progress: (current, total) => `Question ${current} of ${total}`,
     reviewTitle: 'Your answers',
     reviewMessage: 'Here are the answers you chose.',
-    continue: 'Continue to my apology →',
+    privacyNotice: 'By continuing, you agree to share these answers with the app administrator. They are stored for up to 48 hours, then automatically deleted. No name or email is collected.',
+    save: 'Agree, save answers & continue →',
+    saving: 'Saving your answers...',
+    saveError: 'Your answers could not be saved. Please try again.',
+  },
+  admin: {
+    title: 'Quiz responses',
+    description: 'Responses are automatically deleted after 48 hours.',
+    empty: 'No responses have been submitted in the last 48 hours.',
+    loadMore: 'Load more responses',
+    loading: 'Loading...',
+    close: 'Exit administrator view',
+    error: 'Could not load more responses. Please try again.',
   },
   steps: [
     {
@@ -166,7 +180,7 @@ const content = {
     title: 'Something for you, my dear love',
     message: 'Pick a little surprise to revisit, or see one last note from my heart.',
     cards: [
-      { id: 'quiz', icon: '♡', title: 'Love quiz', detail: 'Three tiny questions about us.' },
+      { id: 'quiz', icon: '♡', title: 'Love quiz', detail: `${quizQuestions.length} tiny questions about us.` },
       { id: 'letter', icon: '✉', title: 'Letter', detail: 'A little letter, just for you.' },
       { id: 'special', icon: '✦', title: 'Something special', detail: 'One last reminder that you are loved.' },
       { id: 'video', icon: '▶', title: 'Our video', detail: 'Play your little surprise.' },
@@ -182,6 +196,7 @@ const content = {
     kicker: 'A LITTLE SURPRISE FOR YOU',
     title: 'A little video, just for you',
     message: 'Let this little moment play and bring a smile to your face. ❤️',
+    cardCaption: 'A little memory, just for you ❤️',
     soundHint: 'The video starts muted. Turn on sound using the player controls.',
     description: 'A personal video surprise',
   },
@@ -277,7 +292,7 @@ function Bears() {
   );
 }
 
-function PinGate({ pin, onPinChange, onSubmit, hasError }) {
+function PinGate({ pin, onPinChange, onSubmit, hasError, isLoading }) {
   return (
     <section className="pin-screen" aria-labelledby="pin-title">
       <div className="pin-card">
@@ -297,13 +312,14 @@ function PinGate({ pin, onPinChange, onSubmit, hasError }) {
             maxLength={4}
             placeholder={content.gate.placeholder}
             value={pin}
+            disabled={isLoading}
             onChange={(event) => onPinChange(event.target.value.replace(/\D/g, '').slice(0, 4))}
-            aria-invalid={hasError}
+            aria-invalid={Boolean(hasError)}
             aria-describedby={hasError ? 'pin-error' : undefined}
           />
-          {hasError && <p className="pin-error" id="pin-error" role="alert">{content.gate.error}</p>}
-          <button className="nav-button nav-primary pin-submit" type="submit" disabled={pin.length !== 4}>
-            {content.gate.submit}
+          {hasError && <p className="pin-error" id="pin-error" role="alert">{hasError}</p>}
+          <button className="nav-button nav-primary pin-submit" type="submit" disabled={pin.length !== 4 || isLoading}>
+            {isLoading ? content.gate.checking : content.gate.submit}
           </button>
         </form>
         <p className="pin-hint"><span aria-hidden="true">♡</span>{content.gate.hint}<span aria-hidden="true">♡</span></p>
@@ -353,16 +369,64 @@ function QuizAnswerSummary({ answers }) {
   );
 }
 
+function AdminResponses({ responses, hasMore, isLoading, error, onLoadMore, onClose }) {
+  return (
+    <section className="admin-screen" aria-labelledby="admin-title">
+      <div className="section-kicker">ADMINISTRATOR</div>
+      <h1 className="screen-title" id="admin-title">{content.admin.title}</h1>
+      <p className="expansion-lead">{content.admin.description}</p>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {responses.length === 0 ? (
+        <p className="admin-empty">{content.admin.empty}</p>
+      ) : (
+        <div className="admin-response-list">
+          {responses.map((response) => (
+            <article className="admin-response" key={response.id}>
+              <time dateTime={response.createdAt}>{new Date(response.createdAt).toLocaleString()}</time>
+              <ol className="quiz-review-list">
+                {response.answers.map((answer) => (
+                  <li key={answer.question}>
+                    <span>{answer.question}</span>
+                    <strong>{answer.answer}</strong>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      )}
+      {hasMore && (
+        <button className="nav-button nav-secondary" type="button" onClick={onLoadMore} disabled={isLoading}>
+          {isLoading ? content.admin.loading : content.admin.loadMore}
+        </button>
+      )}
+      <button className="nav-button nav-primary" type="button" onClick={onClose}>
+        {content.admin.close}
+      </button>
+    </section>
+  );
+}
+
 function App() {
   const [step, setStep] = useState(screen.proposal);
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState(false);
+  const [pinError, setPinError] = useState('');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
+  const [adminCode, setAdminCode] = useState('');
+  const [adminResponses, setAdminResponses] = useState([]);
+  const [adminOffset, setAdminOffset] = useState(0);
+  const [adminHasMore, setAdminHasMore] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState('');
   const [proposalStage, setProposalStage] = useState(0);
   const [proposalDeclined, setProposalDeclined] = useState(false);
   const [quizQuestion, setQuizQuestion] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState(() => Array(content.quiz.questions.length).fill(null));
   const [quizPhase, setQuizPhase] = useState('questions');
+  const [isSavingQuiz, setIsSavingQuiz] = useState(false);
+  const [quizSaveError, setQuizSaveError] = useState('');
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
   const [memory, setMemory] = useState(content.memory.suggested);
@@ -422,17 +486,76 @@ function App() {
     )));
   }
 
+  async function saveQuizAnswers() {
+    if (isSavingQuiz || quizAnswers.some((answer) => answer === null)) return;
+
+    setIsSavingQuiz(true);
+    setQuizSaveError('');
+
+    try {
+      const response = await fetch('/api/responses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers: quizAnswers }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setQuizSaveError(result.error || content.quiz.saveError);
+        return;
+      }
+
+      setStep(screen.apology);
+    } catch (error) {
+      console.error('Unable to save quiz responses', error);
+      setQuizSaveError(content.quiz.saveError);
+    } finally {
+      setIsSavingQuiz(false);
+    }
+  }
+
+  async function loadMoreAdminResponses() {
+    if (!adminCode || adminLoading) return;
+
+    setAdminLoading(true);
+    setAdminError('');
+    try {
+      const response = await fetch(`/api/responses?offset=${adminOffset}`, {
+        headers: { Authorization: `Bearer ${adminCode}` },
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setAdminError(result.error || content.admin.error);
+        return;
+      }
+
+      setAdminResponses((current) => [...current, ...result.responses]);
+      setAdminOffset(result.nextOffset);
+      setAdminHasMore(result.hasMore);
+    } catch (error) {
+      console.error('Unable to load quiz responses', error);
+      setAdminError(content.admin.error);
+    } finally {
+      setAdminLoading(false);
+    }
+  }
+
   function startQuiz() {
     setQuizQuestion(0);
     setQuizAnswers(Array(content.quiz.questions.length).fill(null));
     setQuizPhase('questions');
+    setQuizSaveError('');
     setStep(screen.quiz);
   }
 
   function replay() {
     setUnlocked(false);
+    setAdminMode(false);
+    setAdminCode('');
+    setAdminResponses([]);
     setPin('');
-    setPinError(false);
+    setPinError('');
     setStep(screen.proposal);
     setProposalStage(0);
     setProposalDeclined(false);
@@ -446,16 +569,50 @@ function App() {
     setPlanChoice('tea');
   }
 
-  function unlock(event) {
+  async function unlock(event) {
     event.preventDefault();
     if (pin === content.gate.code) {
       setUnlocked(true);
-      setPinError(false);
+      setPinError('');
       setStep(screen.proposal);
       return;
     }
 
-    setPinError(true);
+    setIsAuthenticating(true);
+    setPinError('');
+    try {
+      const response = await fetch('/api/responses?offset=0', {
+        headers: { Authorization: `Bearer ${pin}` },
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setPinError(result.error || content.gate.error);
+        return;
+      }
+
+      setAdminCode(pin);
+      setAdminResponses(result.responses);
+      setAdminOffset(result.nextOffset);
+      setAdminHasMore(result.hasMore);
+      setAdminMode(true);
+      setPin('');
+    } catch (error) {
+      console.error('Unable to open administrator responses', error);
+      setPinError(content.gate.adminError);
+    } finally {
+      setIsAuthenticating(false);
+    }
+  }
+
+  function closeAdmin() {
+    setAdminMode(false);
+    setAdminCode('');
+    setAdminResponses([]);
+    setAdminOffset(0);
+    setAdminHasMore(false);
+    setAdminError('');
+    setPin('');
   }
 
   function forgive() {
@@ -497,7 +654,7 @@ function App() {
       <div className="app-content">
         <header className="app-header">
           <p className="header-text">{content.header}</p>
-          {unlocked && (
+          {unlocked && !adminMode && (
             <div className="progress-dots" aria-label={content.stepLabel(step + 1, content.screenCount)}>
               {Array.from({ length: content.screenCount }, (_, index) => (
                 <span
@@ -510,15 +667,25 @@ function App() {
           )}
         </header>
 
-        {!unlocked ? (
+        {adminMode ? (
+          <AdminResponses
+            responses={adminResponses}
+            hasMore={adminHasMore}
+            isLoading={adminLoading}
+            error={adminError}
+            onLoadMore={loadMoreAdminResponses}
+            onClose={closeAdmin}
+          />
+        ) : !unlocked ? (
           <PinGate
             pin={pin}
             onPinChange={(value) => {
               setPin(value);
-              setPinError(false);
+              setPinError('');
             }}
             onSubmit={unlock}
             hasError={pinError}
+            isLoading={isAuthenticating}
           />
         ) : (
           <>
@@ -611,12 +778,15 @@ function App() {
                 <>
                   <p className="expansion-lead">{content.quiz.reviewMessage}</p>
                   <QuizAnswerSummary answers={quizAnswers} />
+                  <p className="quiz-privacy-notice">{content.quiz.privacyNotice}</p>
+                  {quizSaveError && <p className="quiz-save-error" role="alert">{quizSaveError}</p>}
                   <button
                     className="nav-button nav-primary"
                     type="button"
-                    onClick={() => setStep(screen.apology)}
+                    onClick={saveQuizAnswers}
+                    disabled={isSavingQuiz}
                   >
-                    {content.quiz.continue}
+                    {isSavingQuiz ? content.quiz.saving : content.quiz.save}
                   </button>
                 </>
               )}
@@ -904,18 +1074,22 @@ function App() {
               <div className="section-kicker">{content.video.kicker}</div>
               <h1 className="screen-title">{content.video.title}</h1>
               <p className="expansion-lead">{content.video.message}</p>
-              <video
-                className="surprise-video"
-                src="/Video%20.mp4"
-                aria-label={content.video.description}
-                controls
-                autoPlay
-                muted
-                playsInline
-                preload="metadata"
-              >
-                Your browser does not support video playback.
-              </video>
+              <div className="video-player-card">
+                <video
+                  className="surprise-video"
+                  src="/video-surprise.mp4"
+                  poster="/video-surprise-poster.jpg"
+                  aria-label={content.video.description}
+                  controls
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="metadata"
+                >
+                  Your browser does not support video playback.
+                </video>
+                <p className="video-player-caption">{content.video.cardCaption}</p>
+              </div>
               <p className="video-sound-hint">{content.video.soundHint}</p>
             </div>
           )}

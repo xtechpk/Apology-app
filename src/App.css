@@ -1992,6 +1992,62 @@ button:focus-visible {
   font-size: 12px;
 }
 
+.quiz-privacy-notice {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(222, 157, 176, .35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .72);
+  color: #805264;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.quiz-save-error,
+.admin-error {
+  margin: 0;
+  color: #b73459;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.admin-screen {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  text-align: center;
+}
+
+.admin-response-list {
+  display: grid;
+  width: 100%;
+  max-height: min(58svh, 560px);
+  gap: 10px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.admin-response {
+  display: grid;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid rgba(222, 157, 176, .35);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .72);
+  text-align: left;
+}
+
+.admin-response time,
+.admin-empty {
+  color: #896575;
+  font-size: 11px;
+}
+
 .extras-screen,
 .special-screen {
   gap: 11px;
@@ -2064,15 +2120,35 @@ button:focus-visible {
   margin: 0;
 }
 
+.video-player-card {
+  display: grid;
+  width: min(100%, 360px);
+  justify-items: center;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid rgba(222, 157, 176, .48);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 16px 30px rgba(153, 66, 94, .13);
+}
+
 .surprise-video {
   display: block;
-  width: min(100%, 360px);
-  max-height: min(54svh, 440px);
-  border: 1px solid rgba(222, 157, 176, .48);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, .76);
+  width: auto;
+  max-width: 100%;
+  height: min(50svh, 410px);
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  background: #fff0f5;
   box-shadow: 0 16px 30px rgba(153, 66, 94, .13);
   object-fit: contain;
+}
+
+.video-player-caption {
+  margin: 0;
+  color: #8f3e5b;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
 }
 
 .video-sound-hint {
@@ -2147,6 +2223,6 @@ button:focus-visible {
   }
 
   .surprise-video {
-    max-height: min(48svh, 330px);
+    height: min(44svh, 300px);
   }
 }
