@@ -36,7 +36,7 @@ When a respondent reviews their quiz and chooses to save it, the selected answer
 To enable this on Vercel:
 
 1. In the Vercel project's **Storage** tab, create a **private Blob** store and connect it to the project. Enable **Add a read-write token env var** so Vercel supplies `BLOB_READ_WRITE_TOKEN` to the deployment.
-2. Set `ADMIN_ACCESS_CODE` as a server-side Vercel environment variable. Keep it out of frontend code.
+2. Set `ADMIN_ACCESS_CODE` to a private 12-digit numeric code as a server-side Vercel environment variable. Keep it out of frontend code. Enter this code on the app's PIN screen to view responses; the existing `3661` code still opens the app.
 3. Redeploy after connecting storage or changing environment variables.
 
 The Blob SDK stores quiz responses directly in Vercel; no Redis or third-party database is required.

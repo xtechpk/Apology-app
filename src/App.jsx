@@ -10,8 +10,8 @@ const content = {
     kicker: 'A LITTLE SURPRISE FOR YOU',
     title: 'Just for you',
     message: 'Enter our secret code to open this little apology, made with love. 💗',
-    instruction: 'Your 4-digit secret code',
-    placeholder: '••••',
+    instruction: 'Your secret code',
+    placeholder: '••••••••••••',
     submit: 'Unlock my surprise →',
     error: 'That code is not quite right. Try again, my love 💕',
     checking: 'Checking code...',
@@ -310,16 +310,16 @@ function PinGate({ pin, onPinChange, onSubmit, hasError, isLoading }) {
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9]*"
-            maxLength={4}
+            maxLength={12}
             placeholder={content.gate.placeholder}
             value={pin}
             disabled={isLoading}
-            onChange={(event) => onPinChange(event.target.value.replace(/\D/g, '').slice(0, 4))}
+            onChange={(event) => onPinChange(event.target.value.replace(/\D/g, '').slice(0, 12))}
             aria-invalid={Boolean(hasError)}
             aria-describedby={hasError ? 'pin-error' : undefined}
           />
           {hasError && <p className="pin-error" id="pin-error" role="alert">{hasError}</p>}
-          <button className="nav-button nav-primary pin-submit" type="submit" disabled={pin.length !== 4 || isLoading}>
+          <button className="nav-button nav-primary pin-submit" type="submit" disabled={pin.length < 4 || isLoading}>
             {isLoading ? content.gate.checking : content.gate.submit}
           </button>
         </form>
