@@ -114,6 +114,133 @@ button:focus-visible {
   background: #dc7897;
 }
 
+.pin-screen {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 18px 0 12px;
+  animation: step-enter .45s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.pin-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 29px 22px 24px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 29px;
+  background: rgba(255, 255, 255, .76);
+  box-shadow: 0 18px 46px rgba(153, 66, 94, .12);
+  text-align: center;
+}
+
+.pin-heart {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 15px;
+  place-items: center;
+  border: 1px solid rgba(207, 71, 114, .14);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff4f7, #f8d7e2);
+  box-shadow: 0 8px 18px rgba(183, 53, 97, .12);
+  color: #d34b76;
+  font-size: 30px;
+  animation: heart-pulse 1.8s ease-in-out infinite;
+}
+
+.pin-card .screen-title {
+  margin: 8px 0 0;
+  font-size: 32px;
+}
+
+.pin-message {
+  max-width: 290px;
+  margin: 10px 0 0;
+  color: #86556a;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.pin-form {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.pin-label {
+  color: #9c526c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.pin-input {
+  width: 100%;
+  height: 61px;
+  padding: 0 18px 0 28px;
+  border: 1px solid #edc3d0;
+  border-radius: 18px;
+  outline: none;
+  background: #fffafd;
+  box-shadow: inset 0 2px 6px rgba(130, 53, 81, .05);
+  color: #a63e62;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 15px;
+  text-align: center;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.pin-input::placeholder {
+  color: #e9bdca;
+  font-size: 20px;
+  letter-spacing: 10px;
+  opacity: 1;
+}
+
+.pin-input:focus {
+  border-color: #d36a8a;
+  box-shadow: 0 0 0 4px rgba(211, 106, 138, .13);
+}
+
+.pin-input[aria-invalid='true'] {
+  border-color: #d15c78;
+}
+
+.pin-error {
+  margin: 0;
+  color: #b73459;
+  font-size: 12px;
+  line-height: 1.4;
+  animation: fade-in .25s ease both;
+}
+
+.pin-submit {
+  width: 100%;
+  margin-top: 3px;
+}
+
+.pin-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: #b07589;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.pin-hint span {
+  color: #d46b8b;
+  font-size: 16px;
+}
+
 .step-screen {
   display: grid;
   flex: 1;
@@ -124,6 +251,7 @@ button:focus-visible {
 }
 
 .story-screen,
+.expansion-screen,
 .envelope-screen,
 .letter-screen,
 .forgiveness-screen,
@@ -181,45 +309,177 @@ button:focus-visible {
   line-height: 1.6;
 }
 
-.promise-panel {
-  width: 100%;
-  margin-top: 15px;
-  padding: 14px 15px;
-  border: 1px solid rgba(220, 147, 167, .25);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, .54);
+.expansion-screen {
+  gap: 10px;
 }
 
-.promise-heading {
-  margin: 0 0 10px;
-  color: #a44f6b;
+.expansion-screen .screen-title {
+  margin: 0;
+}
+
+.expansion-lead {
+  max-width: 325px;
+  margin: 0;
+  color: #8d5c70;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.love-note-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.love-note-card {
+  display: flex;
+  min-height: 157px;
+  flex-direction: column;
+  align-items: center;
+  padding: 13px 8px;
+  border: 1px solid rgba(222, 157, 176, .35);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: 0 8px 20px rgba(153, 66, 94, .06);
+}
+
+.love-note-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffedf2;
+  color: #cb5278;
+  font-size: 19px;
+}
+
+.love-note-card h2,
+.action-card h2 {
+  margin: 8px 0 0;
+  color: #8f3e5b;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.love-note-card p {
+  margin: 6px 0 0;
+  color: #896575;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.expansion-closing {
+  max-width: 315px;
+  margin: 4px 0 0;
+  color: #a34969;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.action-list {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  margin-top: 7px;
+  text-align: left;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(222, 157, 176, .32);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 7px 17px rgba(153, 66, 94, .05);
+}
+
+.action-number {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f9dbe4;
+  color: #a84465;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1.25px;
-  text-transform: uppercase;
 }
 
-.promise-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+.action-card h2 {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: 14px;
 }
 
-.promise-list li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  color: #85566a;
-  font-size: 10px;
-  line-height: 1.35;
+.action-card p {
+  margin: 4px 0 0;
+  color: #896575;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
-.promise-list li span {
-  color: #d65b82;
-  font-size: 13px;
+.worth-screen,
+.before-meter-screen {
+  gap: 13px;
+}
+
+.worth-heart,
+.before-meter-heart {
+  color: #d34e78;
+  font-size: 68px;
+  line-height: 1;
+  filter: drop-shadow(0 8px 12px rgba(188, 58, 97, .17));
+  animation: heart-pulse 1.7s ease-in-out infinite;
+}
+
+.worth-message {
+  max-width: 325px;
+  margin: 0;
+  color: #805166;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.worth-promise {
+  max-width: 330px;
+  margin: 4px 0 0;
+  padding: 14px 19px;
+  border: 1px solid rgba(222, 157, 176, .35);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .68);
+  color: #9c4260;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.worth-flourish {
+  margin-top: 6px;
+  color: #d39160;
+  font-size: 15px;
+  letter-spacing: 5px;
+}
+
+.soft-note {
+  max-width: 325px;
+  margin-top: 5px;
+  padding: 13px 17px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .62);
+  color: #9a5d72;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .section-kicker,
@@ -344,7 +604,7 @@ button:focus-visible {
 .letter-peek {
   position: absolute;
   z-index: 1;
-  top: 0;
+  top: 30px;
   left: 50%;
   display: flex;
   width: 173px;
@@ -806,8 +1066,17 @@ button:focus-visible {
     font-size: 17px;
   }
 
-  .promise-panel {
-    padding: 11px 12px;
+  .love-note-card {
+    min-height: 147px;
+    padding: 10px 6px;
+  }
+
+  .love-note-card h2 {
+    font-size: 12px;
+  }
+
+  .love-note-card p {
+    font-size: 9px;
   }
 }
 

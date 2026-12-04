@@ -4,7 +4,19 @@ import './App.css';
 const content = {
   header: 'His efforts !! 🥺❤️',
   bearDescription: 'A white bear and a brown bear hugging',
-  stepLabel: (currentStep) => `Step ${currentStep} of 6`,
+  gate: {
+    code: '3661',
+    kicker: 'A LITTLE SURPRISE FOR YOU',
+    title: 'Just for you',
+    message: 'Enter our secret code to open this little apology, made with love. 💗',
+    instruction: 'Your 4-digit secret code',
+    placeholder: '••••',
+    submit: 'Unlock my surprise →',
+    error: 'That code is not quite right. Try again, my love 💕',
+    hint: 'A tiny secret, just between us',
+  },
+  screenCount: 10,
+  stepLabel: (currentStep, totalSteps) => `Step ${currentStep} of ${totalSteps}`,
   footer: 'made with a little extra love',
   steps: [
     {
@@ -18,9 +30,38 @@ const content = {
       whisper: "I'm ready to show you with my actions, not just my words.",
     },
   ],
-  promises: {
-    label: 'My little promises to you',
-    items: ['I will listen with care', 'I will make time for us', 'I will keep learning'],
+  loveNotes: {
+    kicker: 'A FEW THINGS I ADORE',
+    title: 'You make life sweeter',
+    message: 'Just a few little reminders of why you are so special to me.',
+    cards: [
+      { icon: '☀', title: 'Your smile', message: 'It makes even an ordinary day feel brighter.' },
+      { icon: '♡', title: 'Your kind heart', message: 'The care you give deserves to be returned.' },
+      { icon: '✦', title: 'Your little ways', message: 'You make the simplest moments feel like ours.' },
+    ],
+    closing: 'You are loved for all the little things that make you, you.',
+  },
+  better: {
+    kicker: 'A PROMISE I WANT TO KEEP',
+    title: 'I want to do better',
+    message: 'Not just say sorry — make small changes you can actually feel.',
+    actions: [
+      { number: '01', title: 'Listen first', message: 'Make space for your feelings without rushing past them.' },
+      { number: '02', title: 'Be more thoughtful', message: 'Pause, consider you, and choose my words with care.' },
+      { number: '03', title: 'Show up consistently', message: 'Make time for us and let my actions back up my words.' },
+    ],
+  },
+  worth: {
+    kicker: 'A LITTLE REMINDER',
+    title: 'You deserve gentleness',
+    message: 'Your feelings are valid. You deserve patience, honesty, and the space to say how you feel.',
+    promise: 'I will listen without making you feel rushed. ❤️',
+  },
+  beforeMeter: {
+    kicker: 'WHENEVER YOU FEEL READY',
+    title: 'There is no rush',
+    message: 'You do not owe me forgiveness before you are ready. Take your time; I am here to listen and make things right.',
+    note: 'Your feelings matter more than finishing these screens.',
   },
   envelope: {
     kicker: 'A NOTE FOR YOU',
@@ -59,6 +100,19 @@ const content = {
   },
   back: '← Back',
   next: 'Next →',
+};
+
+const screen = {
+  apology: 0,
+  everything: 1,
+  loveNotes: 2,
+  better: 3,
+  worth: 4,
+  envelope: 5,
+  letter: 6,
+  beforeMeter: 7,
+  forgiveness: 8,
+  final: 9,
 };
 
 const floatingHearts = [
@@ -115,6 +169,41 @@ function Bears() {
   );
 }
 
+function PinGate({ pin, onPinChange, onSubmit, hasError }) {
+  return (
+    <section className="pin-screen" aria-labelledby="pin-title">
+      <div className="pin-card">
+        <div className="pin-heart" aria-hidden="true">♥</div>
+        <div className="section-kicker">{content.gate.kicker}</div>
+        <h1 className="screen-title" id="pin-title">{content.gate.title}</h1>
+        <p className="pin-message">{content.gate.message}</p>
+        <form className="pin-form" onSubmit={onSubmit}>
+          <label className="pin-label" htmlFor="surprise-pin">{content.gate.instruction}</label>
+          <input
+            className="pin-input"
+            id="surprise-pin"
+            type="password"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={4}
+            placeholder={content.gate.placeholder}
+            value={pin}
+            onChange={(event) => onPinChange(event.target.value.replace(/\D/g, '').slice(0, 4))}
+            aria-invalid={hasError}
+            aria-describedby={hasError ? 'pin-error' : undefined}
+          />
+          {hasError && <p className="pin-error" id="pin-error" role="alert">{content.gate.error}</p>}
+          <button className="nav-button nav-primary pin-submit" type="submit" disabled={pin.length !== 4}>
+            {content.gate.submit}
+          </button>
+        </form>
+        <p className="pin-hint"><span aria-hidden="true">♡</span>{content.gate.hint}<span aria-hidden="true">♡</span></p>
+      </div>
+    </section>
+  );
+}
+
 function Envelope({ isOpen, onOpen }) {
   return (
     <div className="envelope-scene">
@@ -145,25 +234,43 @@ function Envelope({ isOpen, onOpen }) {
 
 function App() {
   const [step, setStep] = useState(0);
+  const [unlocked, setUnlocked] = useState(false);
+  const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState(false);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
 
   const canContinue =
-    (step !== 2 || envelopeOpen) &&
-    (step !== 4 || forgiveness === 100);
+    (step !== screen.envelope || envelopeOpen) &&
+    (step !== screen.forgiveness || forgiveness === 100);
 
   function goNext() {
-    if (canContinue && step < 5) setStep((current) => current + 1);
+    if (canContinue && step < screen.final) setStep((current) => current + 1);
   }
 
   function goBack() {
-    if (step > 0) setStep((current) => current - 1);
+    if (step > screen.apology) setStep((current) => current - 1);
   }
 
   function replay() {
-    setStep(0);
+    setUnlocked(false);
+    setPin('');
+    setPinError(false);
+    setStep(screen.apology);
     setEnvelopeOpen(false);
     setForgiveness(0);
+  }
+
+  function unlock(event) {
+    event.preventDefault();
+    if (pin === content.gate.code) {
+      setUnlocked(true);
+      setPinError(false);
+      setStep(screen.apology);
+      return;
+    }
+
+    setPinError(true);
   }
 
   function forgive() {
@@ -192,38 +299,90 @@ function App() {
       <div className="app-content">
         <header className="app-header">
           <p className="header-text">{content.header}</p>
-          <div className="progress-dots" aria-label={content.stepLabel(step + 1)}>
-            {content.steps.concat([null, null, null, null]).map((_, index) => (
-              <span
-                className={`progress-dot${index === step ? ' is-current' : ''}${index < step ? ' is-complete' : ''}`}
-                key={index}
-                aria-hidden="true"
-              />
-            ))}
-          </div>
+          {unlocked && (
+            <div className="progress-dots" aria-label={content.stepLabel(step + 1, content.screenCount)}>
+              {Array.from({ length: content.screenCount }, (_, index) => (
+                <span
+                  className={`progress-dot${index === step ? ' is-current' : ''}${index < step ? ' is-complete' : ''}`}
+                  key={index}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          )}
         </header>
 
-        <section className="step-screen" key={step} aria-live="polite">
-          {step < 2 && (
+        {!unlocked ? (
+          <PinGate
+            pin={pin}
+            onPinChange={(value) => {
+              setPin(value);
+              setPinError(false);
+            }}
+            onSubmit={unlock}
+            hasError={pinError}
+          />
+        ) : (
+          <>
+            <section className="step-screen" key={step} aria-live="polite">
+          {(step === screen.apology || step === screen.everything) && (
             <div className="story-screen">
               <Bears />
               <h1 className="story-title">{content.steps[step].title}</h1>
               <p className="message-card">{content.steps[step].message}</p>
               <p className="story-whisper">{content.steps[step].whisper}</p>
-              {step === 1 && (
-                <div className="promise-panel">
-                  <p className="promise-heading">{content.promises.label}</p>
-                  <ul className="promise-list">
-                    {content.promises.items.map((promise) => (
-                      <li key={promise}><span aria-hidden="true">♥</span>{promise}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           )}
 
-          {step === 2 && (
+          {step === screen.loveNotes && (
+            <div className="expansion-screen">
+              <div className="section-kicker">{content.loveNotes.kicker}</div>
+              <h1 className="screen-title">{content.loveNotes.title}</h1>
+              <p className="expansion-lead">{content.loveNotes.message}</p>
+              <div className="love-note-grid">
+                {content.loveNotes.cards.map((card) => (
+                  <article className="love-note-card" key={card.title}>
+                    <span className="love-note-icon" aria-hidden="true">{card.icon}</span>
+                    <h2>{card.title}</h2>
+                    <p>{card.message}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="expansion-closing">{content.loveNotes.closing}</p>
+            </div>
+          )}
+
+          {step === screen.better && (
+            <div className="expansion-screen">
+              <div className="section-kicker">{content.better.kicker}</div>
+              <h1 className="screen-title">{content.better.title}</h1>
+              <p className="expansion-lead">{content.better.message}</p>
+              <div className="action-list">
+                {content.better.actions.map((action) => (
+                  <article className="action-card" key={action.number}>
+                    <span className="action-number">{action.number}</span>
+                    <div>
+                      <h2>{action.title}</h2>
+                      <p>{action.message}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === screen.worth && (
+            <div className="expansion-screen worth-screen">
+              <div className="worth-heart" aria-hidden="true">♡</div>
+              <div className="section-kicker">{content.worth.kicker}</div>
+              <h1 className="screen-title">{content.worth.title}</h1>
+              <p className="worth-message">{content.worth.message}</p>
+              <p className="worth-promise">{content.worth.promise}</p>
+              <div className="worth-flourish" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</div>
+            </div>
+          )}
+
+          {step === screen.envelope && (
             <div className="envelope-screen">
               <div className="section-kicker">{content.envelope.kicker}</div>
               <h1 className="screen-title">{content.envelope.heading}</h1>
@@ -231,10 +390,10 @@ function App() {
             </div>
           )}
 
-          {step === 3 && (
+          {step === screen.letter && (
             <div className="letter-screen">
               <article className="letter-card">
-                <p className="letter-eyebrow">{content.letter.eyebrow}</p>
+                <h1 className="letter-eyebrow">{content.letter.eyebrow}</h1>
                 <div className="letter-divider"><span>♥</span></div>
                 <p className="letter-greeting">{content.letter.greeting}</p>
                 {content.letter.paragraphs.map((paragraph) => (
@@ -249,7 +408,17 @@ function App() {
             </div>
           )}
 
-          {step === 4 && (
+          {step === screen.beforeMeter && (
+            <div className="expansion-screen before-meter-screen">
+              <div className="before-meter-heart" aria-hidden="true">♥</div>
+              <div className="section-kicker">{content.beforeMeter.kicker}</div>
+              <h1 className="screen-title">{content.beforeMeter.title}</h1>
+              <p className="worth-message">{content.beforeMeter.message}</p>
+              <div className="soft-note">{content.beforeMeter.note}</div>
+            </div>
+          )}
+
+          {step === screen.forgiveness && (
             <div className="forgiveness-screen">
               <h1 className="screen-title">{content.forgiveness.title}</h1>
               <Bears />
@@ -286,7 +455,7 @@ function App() {
             </div>
           )}
 
-          {step === 5 && (
+          {step === screen.final && (
             <div className="final-screen">
               <div className="final-heart" aria-hidden="true">♥</div>
               <p className="final-sparkle" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</p>
@@ -299,35 +468,37 @@ function App() {
               </ul>
             </div>
           )}
-        </section>
+            </section>
 
-        <nav className="step-navigation" aria-label="Step navigation">
-          {step === 5 ? (
-            <button className="nav-button nav-primary replay-button" type="button" onClick={replay}>
-              {content.final.replay}
-            </button>
-          ) : (
-            <>
-              <button
-                className="nav-button nav-secondary"
-                type="button"
-                onClick={goBack}
-                disabled={step === 0}
-              >
-                {content.back}
-              </button>
-              <button
-                className="nav-button nav-primary"
-                type="button"
-                onClick={goNext}
-                disabled={!canContinue}
-              >
-                {content.next}
-              </button>
-            </>
-          )}
-        </nav>
-        <p className="tiny-footer" aria-hidden="true">{content.footer}</p>
+            <nav className="step-navigation" aria-label="Step navigation">
+              {step === screen.final ? (
+                <button className="nav-button nav-primary replay-button" type="button" onClick={replay}>
+                  {content.final.replay}
+                </button>
+              ) : (
+                <>
+                  <button
+                    className="nav-button nav-secondary"
+                    type="button"
+                    onClick={goBack}
+                    disabled={step === 0}
+                  >
+                    {content.back}
+                  </button>
+                  <button
+                    className="nav-button nav-primary"
+                    type="button"
+                    onClick={goNext}
+                    disabled={!canContinue}
+                  >
+                    {content.next}
+                  </button>
+                </>
+              )}
+            </nav>
+            <p className="tiny-footer" aria-hidden="true">{content.footer}</p>
+          </>
+        )}
       </div>
     </main>
   );

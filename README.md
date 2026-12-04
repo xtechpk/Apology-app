@@ -1,6 +1,7 @@
 # Apology & Forgiveness
 
-A mobile-first, six-step React experience built with Vite.
+A mobile-first, ten-screen React experience built with Vite.
+The pink PIN-entry screen unlocks the experience with code `3661`.
 
 ## Run this project
 
@@ -25,5 +26,5 @@ npm run dev
 
 ## Share the app
 
-[Download the heart-themed QR code](./public/heart-qr-apology-app.jpg). Scanning it opens:
+[Download the square heart-themed QR code PNG](./public/heart-qr-apology-app.png). Scanning it opens:
 https://apology-app-orpin.vercel.app/
