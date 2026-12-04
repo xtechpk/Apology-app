@@ -15,7 +15,7 @@ const content = {
     error: 'That code is not quite right. Try again, my love 💕',
     hint: 'A tiny secret, just between us',
   },
-  screenCount: 10,
+  screenCount: 13,
   stepLabel: (currentStep, totalSteps) => `Step ${currentStep} of ${totalSteps}`,
   footer: 'made with a little extra love',
   steps: [
@@ -57,11 +57,41 @@ const content = {
     message: 'Your feelings are valid. You deserve patience, honesty, and the space to say how you feel.',
     promise: 'I will listen without making you feel rushed. ❤️',
   },
+  memory: {
+    kicker: 'A MOMENT I KEEP CLOSE',
+    title: 'One of my favourite memories',
+    message: 'A little note about the kind of moments I hope we keep making together.',
+    suggested: 'Mujhe tumhare saath guzare hue chhote chhote pal bohat pyare lagte hain — tumhari hansi, hamari baatein, aur woh sukoon jo tumhare saath mehsoos hota hai. I hope we make many more gentle, happy memories together. ❤️',
+    placeholder: 'You can edit this note if you like...',
+    preview: 'A little moment worth keeping',
+  },
   beforeMeter: {
     kicker: 'WHENEVER YOU FEEL READY',
     title: 'There is no rush',
     message: 'You do not owe me forgiveness before you are ready. Take your time; I am here to listen and make things right.',
     note: 'Your feelings matter more than finishing these screens.',
+  },
+  care: {
+    kicker: 'WHAT WOULD FEEL GOOD?',
+    title: 'I want to meet you where you are',
+    message: 'Choose what would feel most helpful right now — or skip this and take all the time you need.',
+    choices: [
+      { id: 'space', icon: '☁', title: 'A little space', detail: 'I can give you room and check in when you are ready.' },
+      { id: 'talk', icon: '♡', title: 'A calm talk', detail: 'I will listen first, without trying to rush or fix things.' },
+      { id: 'time', icon: '✦', title: 'Time together', detail: 'We can share a gentle moment when it feels right.' },
+    ],
+    selected: 'Thank you for telling me. I will respect what feels right for you. ❤️',
+  },
+  plans: {
+    kicker: 'A LITTLE IDEA FOR LATER',
+    title: 'Whenever you feel ready',
+    message: 'No big plans needed. Pick a gentle little idea for some time together — or just keep it as a wish for now.',
+    choices: [
+      { id: 'tea', icon: '☕', title: 'Chai & a slow chat', detail: 'A warm drink, phones away, and time to really listen to each other.' },
+      { id: 'walk', icon: '☀', title: 'A little walk', detail: 'Fresh air, an easy pace, and no pressure to talk until it feels right.' },
+      { id: 'movie', icon: '☾', title: 'A cozy movie night', detail: 'A favourite film, something tasty, and a quiet evening together.' },
+    ],
+    closing: 'Only when it feels right for both of us. ❤️',
   },
   envelope: {
     kicker: 'A NOTE FOR YOU',
@@ -108,11 +138,14 @@ const screen = {
   loveNotes: 2,
   better: 3,
   worth: 4,
-  envelope: 5,
-  letter: 6,
-  beforeMeter: 7,
-  forgiveness: 8,
-  final: 9,
+  memory: 5,
+  envelope: 6,
+  letter: 7,
+  beforeMeter: 8,
+  care: 9,
+  plans: 10,
+  forgiveness: 11,
+  final: 12,
 };
 
 const floatingHearts = [
@@ -251,6 +284,9 @@ function App() {
   const [pinError, setPinError] = useState(false);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
+  const [memory, setMemory] = useState(content.memory.suggested);
+  const [careChoice, setCareChoice] = useState('');
+  const [planChoice, setPlanChoice] = useState('tea');
 
   const canContinue =
     (step !== screen.envelope || envelopeOpen) &&
@@ -271,6 +307,9 @@ function App() {
     setStep(screen.apology);
     setEnvelopeOpen(false);
     setForgiveness(0);
+    setMemory(content.memory.suggested);
+    setCareChoice('');
+    setPlanChoice('tea');
   }
 
   function unlock(event) {
@@ -407,6 +446,29 @@ function App() {
             </div>
           )}
 
+          {step === screen.memory && (
+            <div className="expansion-screen memory-screen">
+              <div className="memory-heart" aria-hidden="true">✿</div>
+              <div className="section-kicker">{content.memory.kicker}</div>
+              <h1 className="screen-title">{content.memory.title}</h1>
+              <p className="expansion-lead">{content.memory.message}</p>
+              <label className="memory-label" htmlFor="shared-memory">Your little memory</label>
+              <textarea
+                className="memory-input"
+                id="shared-memory"
+                value={memory}
+                onChange={(event) => setMemory(event.target.value)}
+                placeholder={content.memory.placeholder}
+                rows={3}
+                maxLength={180}
+              />
+              <article className="memory-preview" aria-live="polite">
+                <span aria-hidden="true">♡</span>
+                <p>{memory.trim() || content.memory.preview}</p>
+              </article>
+            </div>
+          )}
+
           {step === screen.envelope && (
             <div className="envelope-screen">
               <div className="section-kicker">{content.envelope.kicker}</div>
@@ -440,6 +502,60 @@ function App() {
               <h1 className="screen-title">{content.beforeMeter.title}</h1>
               <p className="worth-message">{content.beforeMeter.message}</p>
               <div className="soft-note">{content.beforeMeter.note}</div>
+            </div>
+          )}
+
+          {step === screen.care && (
+            <div className="expansion-screen care-screen">
+              <div className="section-kicker">{content.care.kicker}</div>
+              <h1 className="screen-title">{content.care.title}</h1>
+              <p className="expansion-lead">{content.care.message}</p>
+              <div className="care-choices" role="group" aria-label="Choose what would feel helpful">
+                {content.care.choices.map((choice) => (
+                  <button
+                    className={`care-choice${careChoice === choice.id ? ' is-selected' : ''}`}
+                    key={choice.id}
+                    type="button"
+                    onClick={() => setCareChoice(choice.id)}
+                    aria-pressed={careChoice === choice.id}
+                  >
+                    <span className="care-choice-icon" aria-hidden="true">{choice.icon}</span>
+                    <span className="care-choice-copy">
+                      <strong>{choice.title}</strong>
+                      <span>{choice.detail}</span>
+                    </span>
+                    <span className="care-choice-check" aria-hidden="true">♥</span>
+                  </button>
+                ))}
+              </div>
+              {careChoice && <p className="care-thanks" role="status">{content.care.selected}</p>}
+            </div>
+          )}
+
+          {step === screen.plans && (
+            <div className="expansion-screen plans-screen">
+              <div className="section-kicker">{content.plans.kicker}</div>
+              <h1 className="screen-title">{content.plans.title}</h1>
+              <p className="expansion-lead">{content.plans.message}</p>
+              <div className="plan-choices" role="group" aria-label="Choose a gentle idea for later">
+                {content.plans.choices.map((plan) => (
+                  <button
+                    className={`care-choice plan-choice${planChoice === plan.id ? ' is-selected' : ''}`}
+                    key={plan.id}
+                    type="button"
+                    onClick={() => setPlanChoice(plan.id)}
+                    aria-pressed={planChoice === plan.id}
+                  >
+                    <span className="care-choice-icon" aria-hidden="true">{plan.icon}</span>
+                    <span className="care-choice-copy"><strong>{plan.title}</strong></span>
+                    <span className="care-choice-check" aria-hidden="true">♥</span>
+                  </button>
+                ))}
+              </div>
+              <article className="plan-preview" aria-live="polite">
+                <p>{content.plans.choices.find((plan) => plan.id === planChoice)?.detail}</p>
+              </article>
+              <p className="plan-closing">{content.plans.closing}</p>
             </div>
           )}
 

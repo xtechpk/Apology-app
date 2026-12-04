@@ -1,6 +1,6 @@
 # Apology & Forgiveness
 
-A mobile-first, ten-screen React experience built with Vite.
+A mobile-first, thirteen-screen React experience built with Vite. It includes a ready-to-edit heartfelt note, a screen to choose what kind of support feels helpful, and gentle preset ideas for spending time together.
 The pink PIN-entry screen unlocks the experience with code `3661`.
 
 ## Run this project
