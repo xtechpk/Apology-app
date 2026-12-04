@@ -126,6 +126,18 @@ const floatingHearts = [
   { left: '73%', top: '25%', delay: '-5.5s', size: '10px' },
 ];
 
+const ambientSparkles = [
+  { left: '19%', top: '20%', delay: '-1.5s', symbol: '✧' },
+  { left: '78%', top: '28%', delay: '-3s', symbol: '✿' },
+  { left: '8%', top: '53%', delay: '-4s', symbol: '♡' },
+  { left: '88%', top: '63%', delay: '-2s', symbol: '✦' },
+  { left: '36%', top: '84%', delay: '-5s', symbol: '✧' },
+  { left: '66%', top: '8%', delay: '-2.5s', symbol: '✿' },
+  { left: '11%', top: '79%', delay: '-3.5s', symbol: '❀' },
+  { left: '92%', top: '34%', delay: '-1s', symbol: '୨୧' },
+  { left: '53%', top: '16%', delay: '-4.5s', symbol: '✧' },
+];
+
 function Bears() {
   return (
     <svg
@@ -294,6 +306,19 @@ function App() {
             ♥
           </span>
         ))}
+        {ambientSparkles.map((sparkle, index) => (
+          <span
+            className="ambient-sparkle"
+            key={index}
+            style={{
+              left: sparkle.left,
+              top: sparkle.top,
+              animationDelay: sparkle.delay,
+            }}
+          >
+            {sparkle.symbol}
+          </span>
+        ))}
       </div>
 
       <div className="app-content">
@@ -324,7 +349,7 @@ function App() {
           />
         ) : (
           <>
-            <section className="step-screen" key={step} aria-live="polite">
+            <section className="step-screen" data-step={step} key={step} aria-live="polite">
           {(step === screen.apology || step === screen.everything) && (
             <div className="story-screen">
               <Bears />
