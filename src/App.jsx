@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { quizQuestions, quizRecipientEmail } from './quiz.js';
+import { quizQuestions } from './quiz.js';
 import './App.css';
 
 const content = {
@@ -16,7 +16,7 @@ const content = {
     error: 'That code is not quite right. Try again, my love 💕',
     hint: 'A tiny secret, just between us',
   },
-  screenCount: 18,
+  screenCount: 19,
   stepLabel: (currentStep, totalSteps) => `Step ${currentStep} of ${totalSteps}`,
   footer: 'made with a little extra love',
   proposal: {
@@ -48,13 +48,8 @@ const content = {
     complete: 'Yay! You passed the test! You really love me! 🥰💗',
     progress: (current, total) => `Question ${current} of ${total}`,
     reviewTitle: 'Your answers',
-    reviewMessage: 'Check the choices you made before deciding whether to send them.',
-    consentLabel: `I agree to email my selected answers to ${quizRecipientEmail}.`,
-    send: 'Send my answers →',
-    sending: 'Sending your answers...',
-    sent: `Your answers were sent to ${quizRecipientEmail}.`,
+    reviewMessage: 'Here are the answers you chose.',
     continue: 'Continue to my apology →',
-    sendError: 'Your answers could not be sent. Please try again.',
   },
   steps: [
     {
@@ -174,6 +169,7 @@ const content = {
       { id: 'quiz', icon: '♡', title: 'Love quiz', detail: 'Three tiny questions about us.' },
       { id: 'letter', icon: '✉', title: 'Letter', detail: 'A little letter, just for you.' },
       { id: 'special', icon: '✦', title: 'Something special', detail: 'One last reminder that you are loved.' },
+      { id: 'video', icon: '▶', title: 'Our video', detail: 'Play your little surprise.' },
     ],
   },
   special: {
@@ -181,6 +177,13 @@ const content = {
     title: 'Our little moments',
     message: 'The best memories are the little things we share — and all the lovely moments still to come.',
     memories: ['Your smile makes my day', 'Our little laughs', 'More memories together'],
+  },
+  video: {
+    kicker: 'A LITTLE SURPRISE FOR YOU',
+    title: 'A little video, just for you',
+    message: 'Let this little moment play and bring a smile to your face. ❤️',
+    soundHint: 'The video starts muted. Turn on sound using the player controls.',
+    description: 'A personal video surprise',
   },
   back: '← Back',
   next: 'Next →',
@@ -205,6 +208,7 @@ const screen = {
   final: 15,
   extras: 16,
   special: 17,
+  video: 18,
 };
 
 const floatingHearts = [
@@ -359,9 +363,6 @@ function App() {
   const [quizQuestion, setQuizQuestion] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState(() => Array(content.quiz.questions.length).fill(null));
   const [quizPhase, setQuizPhase] = useState('questions');
-  const [quizConsent, setQuizConsent] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [emailError, setEmailError] = useState('');
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
   const [memory, setMemory] = useState(content.memory.suggested);
@@ -421,40 +422,10 @@ function App() {
     )));
   }
 
-  async function sendQuizAnswers() {
-    if (!quizConsent || isSending || quizAnswers.some((answer) => answer === null)) return;
-
-    setIsSending(true);
-    setEmailError('');
-
-    try {
-      const response = await fetch('/api/quiz-response', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ consent: quizConsent, answers: quizAnswers }),
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        setEmailError(result.error || content.quiz.sendError);
-        return;
-      }
-
-      setQuizPhase('sent');
-    } catch (error) {
-      console.error('Unable to send quiz responses', error);
-      setEmailError(content.quiz.sendError);
-    } finally {
-      setIsSending(false);
-    }
-  }
-
   function startQuiz() {
     setQuizQuestion(0);
     setQuizAnswers(Array(content.quiz.questions.length).fill(null));
     setQuizPhase('questions');
-    setQuizConsent(false);
-    setEmailError('');
     setStep(screen.quiz);
   }
 
@@ -468,9 +439,6 @@ function App() {
     setQuizQuestion(0);
     setQuizAnswers(Array(content.quiz.questions.length).fill(null));
     setQuizPhase('questions');
-    setQuizConsent(false);
-    setIsSending(false);
-    setEmailError('');
     setEnvelopeOpen(false);
     setForgiveness(0);
     setMemory(content.memory.suggested);
@@ -643,34 +611,8 @@ function App() {
                 <>
                   <p className="expansion-lead">{content.quiz.reviewMessage}</p>
                   <QuizAnswerSummary answers={quizAnswers} />
-                  <p className="quiz-email-notice">
-                    These selected answers will be emailed to <strong>{quizRecipientEmail}</strong> only if you agree below.
-                  </p>
-                  <label className="quiz-consent">
-                    <input
-                      type="checkbox"
-                      checked={quizConsent}
-                      onChange={(event) => setQuizConsent(event.target.checked)}
-                    />
-                    <span>{content.quiz.consentLabel}</span>
-                  </label>
-                  {emailError && <p className="quiz-email-error" role="alert">{emailError}</p>}
                   <button
-                    className="nav-button nav-primary quiz-submit"
-                    type="button"
-                    onClick={sendQuizAnswers}
-                    disabled={!quizConsent || isSending}
-                  >
-                    {isSending ? content.quiz.sending : content.quiz.send}
-                  </button>
-                </>
-              )}
-              {quizPhase === 'sent' && (
-                <>
-                  <p className="quiz-feedback is-correct" role="status">{content.quiz.sent}</p>
-                  <QuizAnswerSummary answers={quizAnswers} />
-                  <button
-                    className="nav-button nav-primary quiz-submit"
+                    className="nav-button nav-primary"
                     type="button"
                     onClick={() => setStep(screen.apology)}
                   >
@@ -920,7 +862,13 @@ function App() {
                       if (card.id === 'quiz') {
                         startQuiz();
                       } else {
-                        setStep(card.id === 'letter' ? screen.letter : screen.special);
+                        setStep(
+                          card.id === 'letter'
+                            ? screen.letter
+                            : card.id === 'video'
+                              ? screen.video
+                              : screen.special,
+                        );
                       }
                     }}
                   >
@@ -950,11 +898,32 @@ function App() {
               </article>
             </div>
           )}
+
+          {step === screen.video && (
+            <div className="expansion-screen video-screen">
+              <div className="section-kicker">{content.video.kicker}</div>
+              <h1 className="screen-title">{content.video.title}</h1>
+              <p className="expansion-lead">{content.video.message}</p>
+              <video
+                className="surprise-video"
+                src="/Video%20.mp4"
+                aria-label={content.video.description}
+                controls
+                autoPlay
+                muted
+                playsInline
+                preload="metadata"
+              >
+                Your browser does not support video playback.
+              </video>
+              <p className="video-sound-hint">{content.video.soundHint}</p>
+            </div>
+          )}
             </section>
 
             <nav className="step-navigation" aria-label="Step navigation">
-              {step === screen.proposal || (step === screen.quiz && quizPhase === 'sent') ? null : step === screen.quiz && quizPhase === 'review' ? (
-                <button className="nav-button nav-secondary" type="button" onClick={goBack} disabled={isSending}>
+              {step === screen.proposal ? null : step === screen.quiz && quizPhase === 'review' ? (
+                <button className="nav-button nav-secondary" type="button" onClick={goBack}>
                   {content.back}
                 </button>
               ) : step === screen.final ? (
@@ -962,6 +931,15 @@ function App() {
                   {content.final.replay}
                 </button>
               ) : step === screen.special ? (
+                <>
+                  <button className="nav-button nav-secondary" type="button" onClick={goBack}>
+                    {content.back}
+                  </button>
+                  <button className="nav-button nav-primary" type="button" onClick={goNext}>
+                    {content.next}
+                  </button>
+                </>
+              ) : step === screen.video ? (
                 <>
                   <button className="nav-button nav-secondary" type="button" onClick={goBack}>
                     {content.back}

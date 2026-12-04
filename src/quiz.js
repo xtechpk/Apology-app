@@ -1,5 +1,3 @@
-export const quizRecipientEmail = 'yesalihassan@gmail.com';
-
 export const quizQuestions = [
   {
     prompt: 'Who is the absolute “Boss” in this relationship? 🤔',
