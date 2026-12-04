@@ -1,12 +1,14 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { del, get, list, put } from '@vercel/blob';
 import { quizQuestions } from '../src/quiz.js';
 
-const responseIndexKey = 'apology:quiz-responses:index';
-const responseKeyPrefix = 'apology:quiz-response:';
+const responsePrefix = 'apology/quiz-responses/';
 const responseTtlSeconds = 48 * 60 * 60;
 const adminAttemptTtlSeconds = 15 * 60;
 const maxAdminAttempts = 5;
 const adminResponsePageSize = 50;
+// Blob has no atomic counters, so rate limits are best-effort per function instance.
+const rateLimits = new Map();
 
 function isValidAnswers(answers) {
   return Array.isArray(answers)
@@ -18,37 +20,8 @@ function isValidAnswers(answers) {
     ));
 }
 
-function getRedisConfig() {
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-  const vercelKvUrl = process.env.KV_REST_API_URL;
-  const vercelKvToken = process.env.KV_REST_API_TOKEN;
-  const url = upstashUrl && upstashToken ? upstashUrl : vercelKvUrl;
-  const token = upstashUrl && upstashToken ? upstashToken : vercelKvToken;
-  if (!url || !token) return null;
-  return { url: url.replace(/\/+$/, ''), token };
-}
-
-async function redisPipeline(commands) {
-  const config = getRedisConfig();
-  if (!config) throw new Error('Redis environment variables are missing.');
-
-  const response = await fetch(`${config.url}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commands),
-  });
-
-  if (!response.ok) throw new Error(`Redis provider returned status ${response.status}.`);
-
-  const results = await response.json();
-  if (!Array.isArray(results) || results.some((result) => result.error)) {
-    throw new Error('Upstash Redis returned an invalid pipeline response.');
-  }
-  return results.map((result) => result.result);
+function isBlobConfigured() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
 function rateLimitKey(request, purpose) {
@@ -60,13 +33,21 @@ function rateLimitKey(request, purpose) {
   return `apology:rate-limit:${purpose}:${hashedIp}`;
 }
 
-async function checkRateLimit(request, purpose, maximum) {
+function checkRateLimit(request, purpose, maximum) {
   const key = rateLimitKey(request, purpose);
-  const [attempts] = await redisPipeline([
-    ['INCR', key],
-    ['EXPIRE', key, adminAttemptTtlSeconds],
-  ]);
-  return { allowed: Number(attempts) <= maximum, key };
+  const now = Date.now();
+  for (const [storedKey, entry] of rateLimits) {
+    if (entry.expiresAt <= now) rateLimits.delete(storedKey);
+  }
+  const current = rateLimits.get(key);
+  const attempts = current && current.expiresAt > now
+    ? current.attempts + 1
+    : 1;
+  rateLimits.set(key, {
+    attempts,
+    expiresAt: now + adminAttemptTtlSeconds * 1000,
+  });
+  return { allowed: attempts <= maximum, key };
 }
 
 function hasValidAdminCode(request) {
@@ -85,13 +66,38 @@ function parseOffset(value) {
   return Number.isSafeInteger(offset) && offset >= 0 ? offset : null;
 }
 
+async function listResponseBlobs() {
+  const responseBlobs = [];
+  let cursor;
+  let hasMore = true;
+
+  while (hasMore) {
+    const page = await list({ prefix: responsePrefix, cursor, limit: 1000 });
+    responseBlobs.push(...page.blobs);
+    hasMore = page.hasMore;
+    cursor = page.cursor;
+    if (hasMore && !cursor) throw new Error('Vercel Blob did not return a pagination cursor.');
+  }
+
+  return responseBlobs;
+}
+
+async function deleteExpiredResponses(responseBlobs, cutoff) {
+  const expiredBlobs = responseBlobs.filter((blob) => (
+    new Date(blob.uploadedAt).getTime() <= cutoff
+  ));
+  if (expiredBlobs.length) {
+    await del(expiredBlobs.map((blob) => blob.pathname));
+  }
+}
+
 async function saveResponse(request, response) {
   const answers = request.body?.answers;
   if (!isValidAnswers(answers)) {
     return response.status(400).json({ error: 'Please answer all quiz questions before saving.' });
   }
 
-  const submissionLimit = await checkRateLimit(request, 'submissions', 30);
+  const submissionLimit = checkRateLimit(request, 'submissions', 30);
   if (!submissionLimit.allowed) {
     return response.status(429).json({ error: 'Too many quiz submissions. Please try again later.' });
   }
@@ -106,12 +112,14 @@ async function saveResponse(request, response) {
     })),
   };
 
-  await redisPipeline([
-    ['ZREMRANGEBYSCORE', responseIndexKey, '-inf', createdAt - responseTtlSeconds * 1000],
-    ['SET', `${responseKeyPrefix}${record.id}`, JSON.stringify(record), 'EX', responseTtlSeconds],
-    ['ZADD', responseIndexKey, createdAt, record.id],
-    ['EXPIRE', responseIndexKey, responseTtlSeconds],
-  ]);
+  const oldResponses = await listResponseBlobs();
+  await deleteExpiredResponses(oldResponses, createdAt - responseTtlSeconds * 1000);
+
+  await put(`${responsePrefix}${createdAt}-${record.id}.json`, JSON.stringify(record), {
+    access: 'private',
+    contentType: 'application/json',
+    addRandomSuffix: false,
+  });
 
   return response.status(201).json({ saved: true });
 }
@@ -121,7 +129,7 @@ async function getResponses(request, response) {
     return response.status(503).json({ error: 'Administrator access is not configured.' });
   }
 
-  const limit = await checkRateLimit(request, 'admin', maxAdminAttempts);
+  const limit = checkRateLimit(request, 'admin', maxAdminAttempts);
   if (!limit.allowed) {
     return response.status(429).json({ error: 'Too many code attempts. Try again in 15 minutes.' });
   }
@@ -135,23 +143,29 @@ async function getResponses(request, response) {
     return response.status(400).json({ error: 'Invalid response page.' });
   }
 
-  await redisPipeline([['DEL', limit.key]]);
+  rateLimits.delete(limit.key);
   const cutoff = Date.now() - responseTtlSeconds * 1000;
-  const [, ids, total] = await redisPipeline([
-    ['ZREMRANGEBYSCORE', responseIndexKey, '-inf', cutoff],
-    ['ZREVRANGE', responseIndexKey, offset, offset + adminResponsePageSize - 1],
-    ['ZCARD', responseIndexKey],
-  ]);
+  const responseBlobs = await listResponseBlobs();
+  await deleteExpiredResponses(responseBlobs, cutoff);
 
-  const storedRecords = ids.length
-    ? (await redisPipeline([['MGET', ...ids.map((id) => `${responseKeyPrefix}${id}`)]]))[0]
-    : [];
-  const records = storedRecords.filter(Boolean).map((storedRecord) => JSON.parse(storedRecord));
+  const currentBlobs = responseBlobs
+    .filter((blob) => new Date(blob.uploadedAt).getTime() > cutoff)
+    .sort((left, right) => (
+      new Date(right.uploadedAt).getTime() - new Date(left.uploadedAt).getTime()
+    ));
+  const pageBlobs = currentBlobs.slice(offset, offset + adminResponsePageSize);
+  const records = await Promise.all(pageBlobs.map(async (blob) => {
+    const storedBlob = await get(blob.pathname, { access: 'private', useCache: false });
+    if (!storedBlob || storedBlob.statusCode !== 200 || !storedBlob.stream) {
+      throw new Error(`Unable to read quiz response ${blob.pathname}.`);
+    }
+    return JSON.parse(await new Response(storedBlob.stream).text());
+  }));
 
   return response.status(200).json({
     responses: records,
-    nextOffset: offset + ids.length,
-    hasMore: offset + ids.length < Number(total),
+    nextOffset: offset + records.length,
+    hasMore: offset + records.length < currentBlobs.length,
   });
 }
 
@@ -161,9 +175,9 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: 'Method not allowed.' });
   }
 
-  if (!getRedisConfig()) {
+  if (!isBlobConfigured()) {
     return response.status(503).json({
-      error: 'Quiz response storage is not configured. Add the Redis environment variables in Vercel and redeploy.',
+      error: 'Quiz response storage is not configured. Connect a Vercel Blob store to this project and redeploy.',
     });
   }
 
@@ -171,7 +185,7 @@ export default async function handler(request, response) {
     if (request.method === 'POST') return await saveResponse(request, response);
     return await getResponses(request, response);
   } catch (error) {
-    console.error('Unable to access quiz response storage', error);
+    console.error('Unable to access Vercel Blob quiz response storage', error);
     return response.status(502).json({ error: 'Quiz responses are temporarily unavailable.' });
   }
 }

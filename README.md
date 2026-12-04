@@ -31,10 +31,13 @@ https://apology-app-orpin.vercel.app/
 
 ## Quiz response storage
 
-When a respondent reviews their quiz and chooses to save it, the selected answers and submission time are stored in Upstash Redis for 48 hours, then expire automatically. No name or email is collected. Responses can be viewed by entering the administrator code in the app's PIN screen; access attempts are rate-limited.
+When a respondent reviews their quiz and chooses to save it, the selected answers and submission time are stored in a private Vercel Blob store. Responses older than 48 hours are removed when the API is next accessed. No name or email is collected. Responses can be viewed by entering the administrator code in the app's PIN screen.
 
 To enable this on Vercel:
 
-1. Connect a Redis database to the Vercel project. Provide either `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` with `KV_REST_API_TOKEN`.
-2. Add `ADMIN_ACCESS_CODE` as a server-side Vercel environment variable. Keep it out of frontend code and redeploy after setting it.
+1. In the Vercel project's **Storage** tab, create a **private Blob** store and connect it to the project. Enable **Add a read-write token env var** so Vercel supplies `BLOB_READ_WRITE_TOKEN` to the deployment.
+2. Set `ADMIN_ACCESS_CODE` as a server-side Vercel environment variable. Keep it out of frontend code.
+3. Redeploy after connecting storage or changing environment variables.
+
+The Blob SDK stores quiz responses directly in Vercel; no Redis or third-party database is required.
 
