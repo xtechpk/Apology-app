@@ -51,15 +51,14 @@ const content = {
     progress: (current, total) => `Question ${current} of ${total}`,
     reviewTitle: 'Your answers',
     reviewMessage: 'Here are the answers you chose.',
-    privacyNotice: 'By continuing, you agree to share these answers with the app administrator. They are stored for up to 48 hours, then automatically deleted. No name or email is collected.',
+    privacyNotice: 'By continuing, you agree to share these answers with the app administrator. They are kept for up to 48 hours. No name or email is collected.',
     save: 'Agree, save answers & continue →',
-    skipSave: 'Continue without saving',
     saving: 'Saving your answers...',
     saveError: 'Your answers could not be saved. Please try again.',
   },
   admin: {
     title: 'Quiz responses',
-    description: 'Responses are automatically deleted after 48 hours.',
+    description: 'Responses older than 48 hours are removed when storage is next accessed.',
     empty: 'No responses have been submitted in the last 48 hours.',
     loadMore: 'Load more responses',
     loading: 'Loading...',
@@ -789,14 +788,6 @@ function App() {
                       disabled={isSavingQuiz}
                     >
                       {isSavingQuiz ? content.quiz.saving : content.quiz.save}
-                    </button>
-                    <button
-                      className="nav-button nav-secondary"
-                      type="button"
-                      onClick={() => setStep(screen.apology)}
-                      disabled={isSavingQuiz}
-                    >
-                      {content.quiz.skipSave}
                     </button>
                   </div>
                 </>
