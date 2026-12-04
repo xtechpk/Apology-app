@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { quizQuestions, quizRecipientEmail } from './quiz.js';
 import './App.css';
 
 const content = {
@@ -41,27 +42,19 @@ const content = {
   quiz: {
     kicker: 'QUIZ FOR YOU 😘',
     title: 'A tiny quiz about us',
-    questions: [
-      {
-        prompt: 'Who is the absolute “Boss” in this relationship? 🤔',
-        options: ['Obviously You', 'Me', 'My Mom'],
-        answer: 0,
-      },
-      {
-        prompt: 'What fights a lot in this relationship? 🥺',
-        options: ['Always You', 'No One', 'Me'],
-        answer: 1,
-      },
-      {
-        prompt: 'Where do I plan to spend the rest of my life? 💛',
-        options: ['Paris', 'With You', 'On Mars'],
-        answer: 1,
-      },
-    ],
-    wrong: 'Oops... please try again. 😅',
+    questions: quizQuestions,
+    wrong: 'Not quite! Try another answer, or keep this choice. 😅',
     right: 'That is right! You know us so well. ❤️',
     complete: 'Yay! You passed the test! You really love me! 🥰💗',
     progress: (current, total) => `Question ${current} of ${total}`,
+    reviewTitle: 'Your answers',
+    reviewMessage: 'Check the choices you made before deciding whether to send them.',
+    consentLabel: `I agree to email my selected answers to ${quizRecipientEmail}.`,
+    send: 'Send my answers →',
+    sending: 'Sending your answers...',
+    sent: `Your answers were sent to ${quizRecipientEmail}.`,
+    continue: 'Continue to my apology →',
+    sendError: 'Your answers could not be sent. Please try again.',
   },
   steps: [
     {
@@ -343,6 +336,19 @@ function Envelope({ isOpen, onOpen }) {
   );
 }
 
+function QuizAnswerSummary({ answers }) {
+  return (
+    <ol className="quiz-review-list">
+      {content.quiz.questions.map((question, index) => (
+        <li key={question.prompt}>
+          <span>{question.prompt}</span>
+          <strong>{answers[index] === null ? 'No answer selected' : question.options[answers[index]]}</strong>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function App() {
   const [step, setStep] = useState(screen.proposal);
   const [unlocked, setUnlocked] = useState(false);
@@ -351,26 +357,34 @@ function App() {
   const [proposalStage, setProposalStage] = useState(0);
   const [proposalDeclined, setProposalDeclined] = useState(false);
   const [quizQuestion, setQuizQuestion] = useState(0);
-  const [quizAnswer, setQuizAnswer] = useState(null);
+  const [quizAnswers, setQuizAnswers] = useState(() => Array(content.quiz.questions.length).fill(null));
+  const [quizPhase, setQuizPhase] = useState('questions');
+  const [quizConsent, setQuizConsent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [emailError, setEmailError] = useState('');
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
   const [memory, setMemory] = useState(content.memory.suggested);
   const [careChoice, setCareChoice] = useState('');
   const [planChoice, setPlanChoice] = useState('tea');
+  const quizAnswer = quizAnswers[quizQuestion];
   const currentQuestion = content.quiz.questions[quizQuestion];
 
   const canContinue =
     step !== screen.proposal &&
     (step !== screen.envelope || envelopeOpen) &&
     (step !== screen.forgiveness || forgiveness === 100) &&
-    (step !== screen.quiz || quizAnswer === currentQuestion.answer);
+    (step !== screen.quiz || (quizPhase === 'questions' && quizAnswer !== null));
 
   function goNext() {
     if (!canContinue) return;
 
-    if (step === screen.quiz && quizQuestion < content.quiz.questions.length - 1) {
-      setQuizQuestion((current) => current + 1);
-      setQuizAnswer(null);
+    if (step === screen.quiz) {
+      if (quizQuestion < content.quiz.questions.length - 1) {
+        setQuizQuestion((current) => current + 1);
+      } else {
+        setQuizPhase('review');
+      }
       return;
     }
 
@@ -378,9 +392,14 @@ function App() {
   }
 
   function goBack() {
+    if (step === screen.quiz && quizPhase === 'review') {
+      setQuizPhase('questions');
+      setQuizQuestion(content.quiz.questions.length - 1);
+      return;
+    }
+
     if (step === screen.quiz && quizQuestion > 0) {
       setQuizQuestion((current) => current - 1);
-      setQuizAnswer(null);
       return;
     }
 
@@ -396,6 +415,49 @@ function App() {
     setProposalDeclined(true);
   }
 
+  function chooseQuizAnswer(answer) {
+    setQuizAnswers((current) => current.map((selected, index) => (
+      index === quizQuestion ? answer : selected
+    )));
+  }
+
+  async function sendQuizAnswers() {
+    if (!quizConsent || isSending || quizAnswers.some((answer) => answer === null)) return;
+
+    setIsSending(true);
+    setEmailError('');
+
+    try {
+      const response = await fetch('/api/quiz-response', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consent: quizConsent, answers: quizAnswers }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setEmailError(result.error || content.quiz.sendError);
+        return;
+      }
+
+      setQuizPhase('sent');
+    } catch (error) {
+      console.error('Unable to send quiz responses', error);
+      setEmailError(content.quiz.sendError);
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  function startQuiz() {
+    setQuizQuestion(0);
+    setQuizAnswers(Array(content.quiz.questions.length).fill(null));
+    setQuizPhase('questions');
+    setQuizConsent(false);
+    setEmailError('');
+    setStep(screen.quiz);
+  }
+
   function replay() {
     setUnlocked(false);
     setPin('');
@@ -404,7 +466,11 @@ function App() {
     setProposalStage(0);
     setProposalDeclined(false);
     setQuizQuestion(0);
-    setQuizAnswer(null);
+    setQuizAnswers(Array(content.quiz.questions.length).fill(null));
+    setQuizPhase('questions');
+    setQuizConsent(false);
+    setIsSending(false);
+    setEmailError('');
     setEnvelopeOpen(false);
     setForgiveness(0);
     setMemory(content.memory.suggested);
@@ -540,32 +606,77 @@ function App() {
           {step === screen.quiz && (
             <div className="expansion-screen quiz-screen">
               <div className="section-kicker">{content.quiz.kicker}</div>
-              <h1 className="screen-title">{content.quiz.title}</h1>
-              <p className="quiz-progress">{content.quiz.progress(quizQuestion + 1, content.quiz.questions.length)}</p>
-              <div className="quiz-card">
-                <h2>{currentQuestion.prompt}</h2>
-                <div className="quiz-options" role="group" aria-label={currentQuestion.prompt}>
-                  {currentQuestion.options.map((option, index) => (
-                    <button
-                      className={`quiz-option${quizAnswer === index ? ' is-selected' : ''}`}
-                      key={option}
-                      type="button"
-                      onClick={() => setQuizAnswer(index)}
-                      aria-pressed={quizAnswer === index}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {quizAnswer !== null && (
-                <p className={`quiz-feedback${quizAnswer === currentQuestion.answer ? ' is-correct' : ''}`} role="status">
-                  {quizAnswer === currentQuestion.answer
-                    ? quizQuestion === content.quiz.questions.length - 1
-                      ? content.quiz.complete
-                      : content.quiz.right
-                    : content.quiz.wrong}
-                </p>
+              <h1 className="screen-title">
+                {quizPhase === 'questions' ? content.quiz.title : content.quiz.reviewTitle}
+              </h1>
+              {quizPhase === 'questions' && (
+                <>
+                  <p className="quiz-progress">{content.quiz.progress(quizQuestion + 1, content.quiz.questions.length)}</p>
+                  <div className="quiz-card">
+                    <h2>{currentQuestion.prompt}</h2>
+                    <div className="quiz-options" role="group" aria-label={currentQuestion.prompt}>
+                      {currentQuestion.options.map((option, index) => (
+                        <button
+                          className={`quiz-option${quizAnswer === index ? ' is-selected' : ''}`}
+                          key={option}
+                          type="button"
+                          onClick={() => chooseQuizAnswer(index)}
+                          aria-pressed={quizAnswer === index}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {quizAnswer !== null && (
+                    <p className={`quiz-feedback${quizAnswer === currentQuestion.answer ? ' is-correct' : ''}`} role="status">
+                      {quizAnswer === currentQuestion.answer
+                        ? quizQuestion === content.quiz.questions.length - 1
+                          ? content.quiz.complete
+                          : content.quiz.right
+                        : content.quiz.wrong}
+                    </p>
+                  )}
+                </>
+              )}
+              {quizPhase === 'review' && (
+                <>
+                  <p className="expansion-lead">{content.quiz.reviewMessage}</p>
+                  <QuizAnswerSummary answers={quizAnswers} />
+                  <p className="quiz-email-notice">
+                    These selected answers will be emailed to <strong>{quizRecipientEmail}</strong> only if you agree below.
+                  </p>
+                  <label className="quiz-consent">
+                    <input
+                      type="checkbox"
+                      checked={quizConsent}
+                      onChange={(event) => setQuizConsent(event.target.checked)}
+                    />
+                    <span>{content.quiz.consentLabel}</span>
+                  </label>
+                  {emailError && <p className="quiz-email-error" role="alert">{emailError}</p>}
+                  <button
+                    className="nav-button nav-primary quiz-submit"
+                    type="button"
+                    onClick={sendQuizAnswers}
+                    disabled={!quizConsent || isSending}
+                  >
+                    {isSending ? content.quiz.sending : content.quiz.send}
+                  </button>
+                </>
+              )}
+              {quizPhase === 'sent' && (
+                <>
+                  <p className="quiz-feedback is-correct" role="status">{content.quiz.sent}</p>
+                  <QuizAnswerSummary answers={quizAnswers} />
+                  <button
+                    className="nav-button nav-primary quiz-submit"
+                    type="button"
+                    onClick={() => setStep(screen.apology)}
+                  >
+                    {content.quiz.continue}
+                  </button>
+                </>
               )}
             </div>
           )}
@@ -807,9 +918,7 @@ function App() {
                     type="button"
                     onClick={() => {
                       if (card.id === 'quiz') {
-                        setQuizQuestion(0);
-                        setQuizAnswer(null);
-                        setStep(screen.quiz);
+                        startQuiz();
                       } else {
                         setStep(card.id === 'letter' ? screen.letter : screen.special);
                       }
@@ -844,7 +953,11 @@ function App() {
             </section>
 
             <nav className="step-navigation" aria-label="Step navigation">
-              {step === screen.proposal ? null : step === screen.final ? (
+              {step === screen.proposal || (step === screen.quiz && quizPhase === 'sent') ? null : step === screen.quiz && quizPhase === 'review' ? (
+                <button className="nav-button nav-secondary" type="button" onClick={goBack} disabled={isSending}>
+                  {content.back}
+                </button>
+              ) : step === screen.final ? (
                 <button className="nav-button nav-primary replay-button" type="button" onClick={replay}>
                   {content.final.replay}
                 </button>
