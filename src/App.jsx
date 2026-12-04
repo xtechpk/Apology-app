@@ -7,9 +7,21 @@ const content = {
   stepLabel: (currentStep) => `Step ${currentStep} of 6`,
   footer: 'made with a little extra love',
   steps: [
-    { title: 'I Know I Hurt You', message: 'I messed up... aur mujhe bahut afsos hai.' },
-    { title: 'You Mean Everything', message: "I promise I'll be better for you." },
+    {
+      title: 'I Know I Hurt You',
+      message: 'I messed up... aur mujhe bahut afsos hai. Tumhari feelings mere liye bohat important hain. 🥺',
+      whisper: "I never want you to feel like your feelings don't matter.",
+    },
+    {
+      title: 'You Mean Everything',
+      message: "You are my favourite person. I promise I'll listen better, be more thoughtful, and keep showing you how much you matter to me. ❤️",
+      whisper: "I'm ready to show you with my actions, not just my words.",
+    },
   ],
+  promises: {
+    label: 'My little promises to you',
+    items: ['I will listen with care', 'I will make time for us', 'I will keep learning'],
+  },
   envelope: {
     kicker: 'A NOTE FOR YOU',
     heading: 'A little something...',
@@ -24,20 +36,25 @@ const content = {
     paragraphs: [
       "I'm really sorry, my love. I accidentally upset the most precious and adorable person in my life — you. 🥺",
       'Please forgive me, I hurt you and wasted even a little of your time.',
+      'I love your smile, your silly little moments, and the way you make ordinary days feel special.',
+      "I'll try to be more thoughtful and give you the care you deserve. I know an apology matters most when I follow it with actions.",
     ],
     note: 'Itna gussa sap par acha nahi lagta 💔',
+    closing: 'Always yours,\nYour person',
   },
   forgiveness: {
     title: 'FORGIVENESS METER ❤️',
     progressLabel: 'Forgiveness',
     progress: (percent) => `${percent}% FORGIVEN`,
     prompt: 'TAP THE HEART TO HEAL MY HEART!',
+    reassurance: 'Each tap is one little step toward making things right.',
     complete: "100% FORGIVEN — You're forgiven! 💕",
     tapLabel: 'Tap to forgive',
   },
   final: {
     title: 'Thank you, my love!',
-    message: 'Your forgiveness means the whole world to me. I promise to keep choosing us. ❤️',
+    message: 'Your forgiveness means the whole world to me. Thank you for hearing me out and giving us a chance to smile together again. I promise to keep choosing us. ❤️',
+    memories: ['More honest talks', 'More time together', 'More little laughs'],
     replay: 'Replay',
   },
   back: '← Back',
@@ -192,6 +209,17 @@ function App() {
               <Bears />
               <h1 className="story-title">{content.steps[step].title}</h1>
               <p className="message-card">{content.steps[step].message}</p>
+              <p className="story-whisper">{content.steps[step].whisper}</p>
+              {step === 1 && (
+                <div className="promise-panel">
+                  <p className="promise-heading">{content.promises.label}</p>
+                  <ul className="promise-list">
+                    {content.promises.items.map((promise) => (
+                      <li key={promise}><span aria-hidden="true">♥</span>{promise}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
@@ -212,6 +240,7 @@ function App() {
                 {content.letter.paragraphs.map((paragraph) => (
                   <p className="letter-paragraph" key={paragraph}>{paragraph}</p>
                 ))}
+                <p className="letter-closing">{content.letter.closing}</p>
                 <div className="letter-signoff" aria-hidden="true">🐻‍❄️</div>
               </article>
               <button className="note-button" type="button">
@@ -235,6 +264,7 @@ function App() {
                 <span className="meter-fill" style={{ width: `${forgiveness}%` }} />
               </div>
               <p className="meter-value">{content.forgiveness.progress(forgiveness)}</p>
+              <p className="meter-reassurance">{content.forgiveness.reassurance}</p>
               {forgiveness < 100 ? (
                 <>
                   <p className="meter-prompt">{content.forgiveness.prompt}</p>
@@ -262,6 +292,11 @@ function App() {
               <p className="final-sparkle" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</p>
               <h1 className="screen-title">{content.final.title}</h1>
               <p className="final-message">{content.final.message}</p>
+              <ul className="final-memories">
+                {content.final.memories.map((memory) => (
+                  <li key={memory}><span aria-hidden="true">✦</span>{memory}</li>
+                ))}
+              </ul>
             </div>
           )}
         </section>

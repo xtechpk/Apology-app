@@ -171,6 +171,57 @@ button:focus-visible {
   line-height: 1.5;
 }
 
+.story-whisper {
+  max-width: 325px;
+  margin: 13px 0 0;
+  color: #96677a;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.promise-panel {
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px 15px;
+  border: 1px solid rgba(220, 147, 167, .25);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .54);
+}
+
+.promise-heading {
+  margin: 0 0 10px;
+  color: #a44f6b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+
+.promise-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promise-list li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: #85566a;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.promise-list li span {
+  color: #d65b82;
+  font-size: 13px;
+}
+
 .section-kicker,
 .letter-eyebrow {
   color: #bd5574;
@@ -190,6 +241,10 @@ button:focus-visible {
 
 .envelope-screen {
   gap: 4px;
+}
+
+.envelope-screen .screen-title {
+  margin-bottom: 25px;
 }
 
 .envelope-scene {
@@ -212,6 +267,8 @@ button:focus-visible {
   background: transparent;
   cursor: pointer;
   perspective: 700px;
+  transform-style: preserve-3d;
+  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -261,7 +318,8 @@ button:focus-visible {
   background: #f9c4d1;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
-  transition: transform .75s cubic-bezier(.2, .7, .2, 1), z-index .01s .35s;
+  backface-visibility: hidden;
+  transition: transform .75s cubic-bezier(.2, .7, .2, 1);
 }
 
 .envelope-seal {
@@ -320,12 +378,13 @@ button:focus-visible {
 }
 
 .envelope-button.is-open .envelope-flap {
-  z-index: 1;
-  transform: rotateX(180deg);
+  z-index: 0;
+  transform: rotateX(-180deg);
 }
 
 .envelope-button.is-open .letter-peek {
-  top: -50px;
+  z-index: 3;
+  top: -25px;
 }
 
 .envelope-button.is-open .envelope-seal {
@@ -409,6 +468,15 @@ button:focus-visible {
   margin: 0 0 9px;
 }
 
+.letter-closing {
+  margin: 7px 0 0;
+  color: #63413a;
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  font-size: 18px;
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
 .letter-signoff {
   margin-top: 1px;
   font-size: 24px;
@@ -466,6 +534,15 @@ button:focus-visible {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.4px;
+}
+
+.meter-reassurance {
+  margin: 3px 0 0;
+  color: #986a7a;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.45;
 }
 
 .meter-prompt {
@@ -569,6 +646,32 @@ button:focus-visible {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 17px;
   line-height: 1.65;
+}
+
+.final-memories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.final-memories li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border: 1px solid rgba(218, 136, 158, .25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .58);
+  color: #8e566b;
+  font-size: 11px;
+}
+
+.final-memories li span {
+  color: #d39160;
 }
 
 .step-navigation {
@@ -681,6 +784,14 @@ button:focus-visible {
     min-height: 240px;
   }
 
+  .envelope-screen .screen-title {
+    margin-bottom: 18px;
+  }
+
+  .envelope-button.is-open .letter-peek {
+    top: -18px;
+  }
+
   .forgiveness-screen .bear-illustration {
     width: min(63%, 205px);
   }
@@ -693,6 +804,10 @@ button:focus-visible {
   .letter-greeting,
   .letter-paragraph {
     font-size: 17px;
+  }
+
+  .promise-panel {
+    padding: 11px 12px;
   }
 }
 

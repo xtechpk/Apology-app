@@ -22,3 +22,8 @@ Copy `src/App.jsx` and `src/App.css` into the new project's `src/` folder, then 
 ```bash
 npm run dev
 ```
+
+## Share the app
+
+[Download the heart-themed QR code](./public/heart-qr-apology-app.jpg). Scanning it opens:
+https://apology-app-orpin.vercel.app/
