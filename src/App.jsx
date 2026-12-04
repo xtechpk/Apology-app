@@ -15,9 +15,54 @@ const content = {
     error: 'That code is not quite right. Try again, my love 💕',
     hint: 'A tiny secret, just between us',
   },
-  screenCount: 13,
+  screenCount: 18,
   stepLabel: (currentStep, totalSteps) => `Step ${currentStep} of ${totalSteps}`,
   footer: 'made with a little extra love',
+  proposal: {
+    kicker: 'A LITTLE QUESTION FOR YOU',
+    stages: [
+      { title: 'Golu, will you be mine? 🥺', message: 'I made this little surprise just to ask you something special. ❤️' },
+      { title: 'Are you sure? 😳', message: 'I would still love to make you smile, whenever you feel ready.' },
+      { title: 'Think again? 🥺', message: 'One more tiny question, with lots of love.' },
+      { title: 'See this 🥺', message: 'No pressure at all. Your answer matters, and I will always respect it.' },
+    ],
+    yes: 'Yes, of course! ❤️',
+    no: 'No',
+    later: 'Maybe later',
+    declined: 'That is completely okay. Let me continue with my apology. ❤️',
+    continue: 'Continue to my apology →',
+  },
+  love: {
+    kicker: 'A LITTLE NOTE FROM MY HEART',
+    title: 'I Love You! 🧸',
+    message: 'Every moment with you is a celebration. You are the person who makes my world so much brighter. ❤️',
+    continue: 'See my little surprise →',
+  },
+  quiz: {
+    kicker: 'QUIZ FOR YOU 😘',
+    title: 'A tiny quiz about us',
+    questions: [
+      {
+        prompt: 'Who is the absolute “Boss” in this relationship? 🤔',
+        options: ['Obviously You', 'Me', 'My Mom'],
+        answer: 0,
+      },
+      {
+        prompt: 'What fights a lot in this relationship? 🥺',
+        options: ['Always You', 'No One', 'Me'],
+        answer: 1,
+      },
+      {
+        prompt: 'Where do I plan to spend the rest of my life? 💛',
+        options: ['Paris', 'With You', 'On Mars'],
+        answer: 1,
+      },
+    ],
+    wrong: 'Oops... please try again. 😅',
+    right: 'That is right! You know us so well. ❤️',
+    complete: 'Yay! You passed the test! You really love me! 🥰💗',
+    progress: (current, total) => `Question ${current} of ${total}`,
+  },
   steps: [
     {
       title: 'I Know I Hurt You',
@@ -102,7 +147,7 @@ const content = {
   },
   letter: {
     eyebrow: 'A VIRTUAL PEACE OFFERING ❤️',
-    greeting: 'My Dearest Bubu,',
+    greeting: 'My Dearest Golu,',
     previewLines: 'A tiny letter, just for you',
     paragraphs: [
       "I'm really sorry, my love. I accidentally upset the most precious and adorable person in my life — you. 🥺",
@@ -126,26 +171,47 @@ const content = {
     title: 'Thank you, my love!',
     message: 'Your forgiveness means the whole world to me. Thank you for hearing me out and giving us a chance to smile together again. I promise to keep choosing us. ❤️',
     memories: ['More honest talks', 'More time together', 'More little laughs'],
+    extras: 'See your little extras →',
     replay: 'Replay',
+  },
+  extras: {
+    title: 'Something for you, my dear love',
+    message: 'Pick a little surprise to revisit, or see one last note from my heart.',
+    cards: [
+      { id: 'quiz', icon: '♡', title: 'Love quiz', detail: 'Three tiny questions about us.' },
+      { id: 'letter', icon: '✉', title: 'Letter', detail: 'A little letter, just for you.' },
+      { id: 'special', icon: '✦', title: 'Something special', detail: 'One last reminder that you are loved.' },
+    ],
+  },
+  special: {
+    kicker: 'YOU ARE MY FOREVER LOVE 💛',
+    title: 'Our little moments',
+    message: 'The best memories are the little things we share — and all the lovely moments still to come.',
+    memories: ['Your smile makes my day', 'Our little laughs', 'More memories together'],
   },
   back: '← Back',
   next: 'Next →',
 };
 
 const screen = {
-  apology: 0,
-  everything: 1,
-  loveNotes: 2,
-  better: 3,
-  worth: 4,
-  memory: 5,
-  envelope: 6,
-  letter: 7,
-  beforeMeter: 8,
-  care: 9,
-  plans: 10,
-  forgiveness: 11,
-  final: 12,
+  proposal: 0,
+  love: 1,
+  quiz: 2,
+  apology: 3,
+  everything: 4,
+  loveNotes: 5,
+  better: 6,
+  worth: 7,
+  memory: 8,
+  envelope: 9,
+  letter: 10,
+  beforeMeter: 11,
+  care: 12,
+  plans: 13,
+  forgiveness: 14,
+  final: 15,
+  extras: 16,
+  special: 17,
 };
 
 const floatingHearts = [
@@ -278,33 +344,67 @@ function Envelope({ isOpen, onOpen }) {
 }
 
 function App() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(screen.proposal);
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState(false);
+  const [proposalStage, setProposalStage] = useState(0);
+  const [proposalDeclined, setProposalDeclined] = useState(false);
+  const [quizQuestion, setQuizQuestion] = useState(0);
+  const [quizAnswer, setQuizAnswer] = useState(null);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
   const [memory, setMemory] = useState(content.memory.suggested);
   const [careChoice, setCareChoice] = useState('');
   const [planChoice, setPlanChoice] = useState('tea');
+  const currentQuestion = content.quiz.questions[quizQuestion];
 
   const canContinue =
+    step !== screen.proposal &&
     (step !== screen.envelope || envelopeOpen) &&
-    (step !== screen.forgiveness || forgiveness === 100);
+    (step !== screen.forgiveness || forgiveness === 100) &&
+    (step !== screen.quiz || quizAnswer === currentQuestion.answer);
 
   function goNext() {
-    if (canContinue && step < screen.final) setStep((current) => current + 1);
+    if (!canContinue) return;
+
+    if (step === screen.quiz && quizQuestion < content.quiz.questions.length - 1) {
+      setQuizQuestion((current) => current + 1);
+      setQuizAnswer(null);
+      return;
+    }
+
+    if (step < screen.special) setStep((current) => current + 1);
   }
 
   function goBack() {
-    if (step > screen.apology) setStep((current) => current - 1);
+    if (step === screen.quiz && quizQuestion > 0) {
+      setQuizQuestion((current) => current - 1);
+      setQuizAnswer(null);
+      return;
+    }
+
+    if (step > screen.proposal) setStep((current) => current - 1);
+  }
+
+  function answerNoToProposal() {
+    if (proposalStage < content.proposal.stages.length - 1) {
+      setProposalStage((current) => current + 1);
+      return;
+    }
+
+    setProposalDeclined(true);
   }
 
   function replay() {
     setUnlocked(false);
     setPin('');
     setPinError(false);
-    setStep(screen.apology);
+    setStep(screen.proposal);
+    setProposalStage(0);
+    setProposalDeclined(false);
+    setQuizQuestion(0);
+    setQuizAnswer(null);
     setEnvelopeOpen(false);
     setForgiveness(0);
     setMemory(content.memory.suggested);
@@ -317,7 +417,7 @@ function App() {
     if (pin === content.gate.code) {
       setUnlocked(true);
       setPinError(false);
-      setStep(screen.apology);
+      setStep(screen.proposal);
       return;
     }
 
@@ -389,12 +489,93 @@ function App() {
         ) : (
           <>
             <section className="step-screen" data-step={step} key={step} aria-live="polite">
+          {step === screen.proposal && (
+            <div className="proposal-screen">
+              <div className="section-kicker">{content.proposal.kicker}</div>
+              <Bears />
+              <h1 className="screen-title">{content.proposal.stages[proposalStage].title}</h1>
+              <p className="expansion-lead">{content.proposal.stages[proposalStage].message}</p>
+              {proposalDeclined ? (
+                <>
+                  <p className="proposal-declined" role="status">{content.proposal.declined}</p>
+                  <button
+                    className="nav-button nav-primary"
+                    type="button"
+                    onClick={() => setStep(screen.apology)}
+                  >
+                    {content.proposal.continue}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="proposal-actions">
+                    <button className="nav-button nav-primary" type="button" onClick={() => setStep(screen.love)}>
+                      {content.proposal.yes}
+                    </button>
+                    <button className="nav-button nav-secondary" type="button" onClick={answerNoToProposal}>
+                      {content.proposal.no}
+                    </button>
+                  </div>
+                  <button
+                    className="proposal-later"
+                    type="button"
+                    onClick={() => setStep(screen.apology)}
+                  >
+                    {content.proposal.later}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {step === screen.love && (
+            <div className="expansion-screen love-screen">
+              <Bears />
+              <div className="section-kicker">{content.love.kicker}</div>
+              <h1 className="screen-title">{content.love.title}</h1>
+              <p className="expansion-lead">{content.love.message}</p>
+            </div>
+          )}
+
+          {step === screen.quiz && (
+            <div className="expansion-screen quiz-screen">
+              <div className="section-kicker">{content.quiz.kicker}</div>
+              <h1 className="screen-title">{content.quiz.title}</h1>
+              <p className="quiz-progress">{content.quiz.progress(quizQuestion + 1, content.quiz.questions.length)}</p>
+              <div className="quiz-card">
+                <h2>{currentQuestion.prompt}</h2>
+                <div className="quiz-options" role="group" aria-label={currentQuestion.prompt}>
+                  {currentQuestion.options.map((option, index) => (
+                    <button
+                      className={`quiz-option${quizAnswer === index ? ' is-selected' : ''}`}
+                      key={option}
+                      type="button"
+                      onClick={() => setQuizAnswer(index)}
+                      aria-pressed={quizAnswer === index}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {quizAnswer !== null && (
+                <p className={`quiz-feedback${quizAnswer === currentQuestion.answer ? ' is-correct' : ''}`} role="status">
+                  {quizAnswer === currentQuestion.answer
+                    ? quizQuestion === content.quiz.questions.length - 1
+                      ? content.quiz.complete
+                      : content.quiz.right
+                    : content.quiz.wrong}
+                </p>
+              )}
+            </div>
+          )}
+
           {(step === screen.apology || step === screen.everything) && (
             <div className="story-screen">
               <Bears />
-              <h1 className="story-title">{content.steps[step].title}</h1>
-              <p className="message-card">{content.steps[step].message}</p>
-              <p className="story-whisper">{content.steps[step].whisper}</p>
+              <h1 className="story-title">{content.steps[step - screen.apology].title}</h1>
+              <p className="message-card">{content.steps[step - screen.apology].message}</p>
+              <p className="story-whisper">{content.steps[step - screen.apology].whisper}</p>
             </div>
           )}
 
@@ -607,15 +788,75 @@ function App() {
                   <li key={memory}><span aria-hidden="true">✦</span>{memory}</li>
                 ))}
               </ul>
+              <button className="nav-button nav-primary final-extras-button" type="button" onClick={goNext}>
+                {content.final.extras}
+              </button>
+            </div>
+          )}
+
+          {step === screen.extras && (
+            <div className="expansion-screen extras-screen">
+              <div className="section-kicker">A LITTLE SOMETHING JUST FOR YOU</div>
+              <h1 className="screen-title">{content.extras.title}</h1>
+              <p className="expansion-lead">{content.extras.message}</p>
+              <div className="extras-grid">
+                {content.extras.cards.map((card) => (
+                  <button
+                    className="extra-card"
+                    key={card.id}
+                    type="button"
+                    onClick={() => {
+                      if (card.id === 'quiz') {
+                        setQuizQuestion(0);
+                        setQuizAnswer(null);
+                        setStep(screen.quiz);
+                      } else {
+                        setStep(card.id === 'letter' ? screen.letter : screen.special);
+                      }
+                    }}
+                  >
+                    <span className="extra-card-icon" aria-hidden="true">{card.icon}</span>
+                    <strong>{card.title}</strong>
+                    <span>{card.detail}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === screen.special && (
+            <div className="expansion-screen special-screen">
+              <div className="section-kicker">{content.special.kicker}</div>
+              <h1 className="screen-title">{content.special.title}</h1>
+              <Bears />
+              <p className="expansion-lead">{content.special.message}</p>
+              <ul className="special-memories">
+                {content.special.memories.map((item) => (
+                  <li key={item}><span aria-hidden="true">♡</span>{item}</li>
+                ))}
+              </ul>
+              <article className="memory-preview" aria-live="polite">
+                <span aria-hidden="true">✦</span>
+                <p>{memory.trim() || content.memory.preview}</p>
+              </article>
             </div>
           )}
             </section>
 
             <nav className="step-navigation" aria-label="Step navigation">
-              {step === screen.final ? (
+              {step === screen.proposal ? null : step === screen.final ? (
                 <button className="nav-button nav-primary replay-button" type="button" onClick={replay}>
                   {content.final.replay}
                 </button>
+              ) : step === screen.special ? (
+                <>
+                  <button className="nav-button nav-secondary" type="button" onClick={goBack}>
+                    {content.back}
+                  </button>
+                  <button className="nav-button nav-primary" type="button" onClick={replay}>
+                    {content.final.replay}
+                  </button>
+                </>
               ) : (
                 <>
                   <button
@@ -632,7 +873,7 @@ function App() {
                     onClick={goNext}
                     disabled={!canContinue}
                   >
-                    {content.next}
+                    {step === screen.love ? content.love.continue : content.next}
                   </button>
                 </>
               )}
