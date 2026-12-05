@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { quizQuestions } from './quiz.js';
 import './App.css';
 
@@ -12,34 +12,41 @@ const content = {
     message: 'Enter our secret code to open this little apology, made with love. 💗',
     instruction: 'Your secret code',
     placeholder: '••••••••••••',
-    submit: 'Unlock my surprise →',
+    submit: 'Unlock my surprise ➳💗',
     error: 'That code is not quite right. Try again, my love 💕',
     checking: 'Checking code...',
     adminError: 'Could not open the responses. Please try again.',
     hint: 'A tiny secret, just between us',
   },
-  screenCount: 19,
+  screenCount: 17,
   stepLabel: (currentStep, totalSteps) => `Step ${currentStep} of ${totalSteps}`,
   footer: 'made with a little extra love',
   proposal: {
     kicker: 'A LITTLE QUESTION FOR YOU',
     stages: [
-      { title: 'Golu, will you be mine? 🥺', message: 'I made this little surprise just to ask you something special. ❤️' },
-      { title: 'Are you sure? 😳', message: 'I would still love to make you smile, whenever you feel ready.' },
-      { title: 'Think again? 🥺', message: 'One more tiny question, with lots of love.' },
-      { title: 'See this 🥺', message: 'No pressure at all. Your answer matters, and I will always respect it.' },
+      {
+        message: 'I made this little surprise just to ask you something special. ❤️',
+      },
+      {
+        message: 'Tumhari muskurahat mere din roshan karti hai. Main tumhari feelings ko sunna aur samajhna chahta hoon—bina kisi pressure ke. 🥺',
+      },
+      {
+        message: 'Agar tum comfortable ho, kya hum ek nayi, pyari shuruat kar sakte hain? Tumhara jawab jo bhi ho, main uski izzat karunga. ❤️',
+      },
     ],
     yes: 'Yes, of course! ❤️',
     no: 'No',
-    later: 'Maybe later',
-    declined: 'That is completely okay. Let me continue with my apology. ❤️',
-    continue: 'Continue to my apology →',
+    nextSlide: 'Continue ➳💗',
+    previousSlide: '💗 ⇜ Back',
+    slideProgress: (current, total) => `A little note ${current} of ${total}`,
+    declined: 'I hear you. I will respect your space—no reply or forgiveness is owed. My apology is here only if you ever want to read it. ❤️',
+    continue: 'Read my apology (only if you want) ➳💗',
   },
   love: {
     kicker: 'A LITTLE NOTE FROM MY HEART',
     title: 'I Love You! 🧸',
     message: 'Every moment with you is a celebration. You are the person who makes my world so much brighter. ❤️',
-    continue: 'See my little surprise →',
+    continue: 'See my little surprise ➳💗',
   },
   quiz: {
     kicker: 'QUIZ FOR YOU 😘',
@@ -47,17 +54,17 @@ const content = {
     questions: quizQuestions,
     wrong: 'Not quite! Try another answer, or keep this choice. 😅',
     right: 'That is right! You know us so well. ❤️',
-    complete: 'Yay! You passed the test! You really love me! 🥰💗',
+    complete: 'That is the kindest answer. I will respect your space and let you decide when to talk. ❤️',
     progress: (current, total) => `Question ${current} of ${total}`,
     reviewTitle: 'Your answers',
     reviewMessage: 'Here are the answers you chose.',
-    privacyNotice: 'By continuing, you agree to share these answers with the app administrator. They are kept for up to 48 hours. No name or email is collected.',
-    save: 'Agree, save answers & continue →',
+    privacyNotice: 'If you continue, your quiz answers and up to 1,000 button interactions from this visit will be saved in private app storage for up to 48 hours. No name or email is collected.',
+    save: 'Save answers & continue ➳💗',
     saving: 'Saving your answers...',
     saveError: 'Your answers could not be saved. Please try again.',
   },
   admin: {
-    title: 'Quiz responses',
+    title: 'Saved responses',
     description: 'Responses older than 48 hours are removed when storage is next accessed.',
     empty: 'No responses have been submitted in the last 48 hours.',
     loadMore: 'Load more responses',
@@ -140,26 +147,6 @@ const content = {
     ],
     closing: 'Only when it feels right for both of us. ❤️',
   },
-  envelope: {
-    kicker: 'A NOTE FOR YOU',
-    heading: 'A little something...',
-    label: 'CLICK TO OPEN ❤️',
-    loading: 'READING IT TO YOU...',
-    ready: 'A little letter, from my heart',
-  },
-  letter: {
-    eyebrow: 'A VIRTUAL PEACE OFFERING ❤️',
-    greeting: 'My Dearest Golu,',
-    previewLines: 'A tiny letter, just for you',
-    paragraphs: [
-      "I'm really sorry, my love. I accidentally upset the most precious and adorable person in my life — you. 🥺",
-      'Please forgive me, I hurt you and wasted even a little of your time.',
-      'I love your smile, your silly little moments, and the way you make ordinary days feel special.',
-      "I'll try to be more thoughtful and give you the care you deserve. I know an apology matters most when I follow it with actions.",
-    ],
-    note: 'Itna gussa sap par acha nahi lagta 💔',
-    closing: 'Always yours,\nYour person',
-  },
   forgiveness: {
     title: 'FORGIVENESS METER ❤️',
     progressLabel: 'Forgiveness',
@@ -173,7 +160,7 @@ const content = {
     title: 'Thank you, my love!',
     message: 'Your forgiveness means the whole world to me. Thank you for hearing me out and giving us a chance to smile together again. I promise to keep choosing us. ❤️',
     memories: ['More honest talks', 'More time together', 'More little laughs'],
-    extras: 'See your little extras →',
+    extras: 'See your little extras ➳💗',
     replay: 'Replay',
   },
   extras: {
@@ -181,7 +168,6 @@ const content = {
     message: 'Pick a little surprise to revisit, or see one last note from my heart.',
     cards: [
       { id: 'quiz', icon: '♡', title: 'Love quiz', detail: `${quizQuestions.length} tiny questions about us.` },
-      { id: 'letter', icon: '✉', title: 'Letter', detail: 'A little letter, just for you.' },
       { id: 'special', icon: '✦', title: 'Something special', detail: 'One last reminder that you are loved.' },
       { id: 'video', icon: '▶', title: 'Our video', detail: 'Play your little surprise.' },
     ],
@@ -200,31 +186,31 @@ const content = {
     soundHint: 'The video starts muted. Turn on sound using the player controls.',
     description: 'A personal video surprise',
   },
-  back: '← Back',
-  next: 'Next →',
+  back: '💗 ⇜ Back',
+  next: 'Next ➳💗',
 };
 
 const screen = {
   proposal: 0,
   love: 1,
-  quiz: 2,
-  apology: 3,
-  everything: 4,
+  apology: 2,
+  everything: 3,
+  quiz: 4,
   loveNotes: 5,
   better: 6,
   worth: 7,
   memory: 8,
-  envelope: 9,
-  letter: 10,
-  beforeMeter: 11,
-  care: 12,
-  plans: 13,
-  forgiveness: 14,
-  final: 15,
-  extras: 16,
-  special: 17,
-  video: 18,
+  beforeMeter: 9,
+  care: 10,
+  plans: 11,
+  forgiveness: 12,
+  final: 13,
+  extras: 14,
+  special: 15,
+  video: 16,
 };
+
+const maxInteractionEvents = 1000;
 
 const floatingHearts = [
   { left: '7%', top: '13%', delay: '-2s', size: '16px' },
@@ -328,34 +314,6 @@ function PinGate({ pin, onPinChange, onSubmit, hasError, isLoading }) {
   );
 }
 
-function Envelope({ isOpen, onOpen }) {
-  return (
-    <div className="envelope-scene">
-      <button
-        className={`envelope-button${isOpen ? ' is-open' : ''}`}
-        type="button"
-        onClick={onOpen}
-        aria-label={isOpen ? content.envelope.loading : content.envelope.label}
-        aria-pressed={isOpen}
-        disabled={isOpen}
-      >
-        <span className="letter-peek" aria-hidden="true">
-          <span className="letter-peek-heart">♥</span>
-          <span className="letter-peek-greeting">{content.letter.greeting}</span>
-          <span className="letter-peek-lines">{content.letter.previewLines}</span>
-        </span>
-        <span className="envelope-body" aria-hidden="true" />
-        <span className="envelope-flap" aria-hidden="true" />
-        <span className="envelope-seal" aria-hidden="true">♥</span>
-      </button>
-      <p className="envelope-caption">
-        {isOpen ? content.envelope.loading : content.envelope.label}
-      </p>
-      {isOpen && <p className="envelope-ready">{content.envelope.ready}</p>}
-    </div>
-  );
-}
-
 function QuizAnswerSummary({ answers }) {
   return (
     <ol className="quiz-review-list">
@@ -391,6 +349,22 @@ function AdminResponses({ responses, hasMore, isLoading, error, onLoadMore, onCl
                   </li>
                 ))}
               </ol>
+              {response.interactions?.length > 0 && (
+                <details className="interaction-log">
+                  <summary>Button interactions ({response.interactions.length})</summary>
+                  <ol>
+                    {response.interactions.map((interaction, index) => (
+                      <li key={`${interaction.occurredAt}-${index}`}>
+                        <time dateTime={interaction.occurredAt}>
+                          {new Date(interaction.occurredAt).toLocaleTimeString()}
+                        </time>
+                        <span>{interaction.screen}</span>
+                        <strong>{interaction.action}</strong>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
             </article>
           ))}
         </div>
@@ -425,24 +399,30 @@ function App() {
   const [quizQuestion, setQuizQuestion] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState(() => Array(content.quiz.questions.length).fill(null));
   const [quizPhase, setQuizPhase] = useState('questions');
+  const [quizReturnStep, setQuizReturnStep] = useState(screen.everything);
+  const [quizNextStep, setQuizNextStep] = useState(screen.loveNotes);
   const [isSavingQuiz, setIsSavingQuiz] = useState(false);
   const [quizSaveError, setQuizSaveError] = useState('');
-  const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [forgiveness, setForgiveness] = useState(0);
   const [memory, setMemory] = useState(content.memory.suggested);
   const [careChoice, setCareChoice] = useState('');
   const [planChoice, setPlanChoice] = useState('tea');
+  const interactionEvents = useRef([]);
   const quizAnswer = quizAnswers[quizQuestion];
   const currentQuestion = content.quiz.questions[quizQuestion];
 
   const canContinue =
     step !== screen.proposal &&
-    (step !== screen.envelope || envelopeOpen) &&
     (step !== screen.forgiveness || forgiveness === 100) &&
     (step !== screen.quiz || (quizPhase === 'questions' && quizAnswer !== null));
 
   function goNext() {
     if (!canContinue) return;
+
+    if (step === screen.everything) {
+      startQuiz(screen.everything, screen.loveNotes);
+      return;
+    }
 
     if (step === screen.quiz) {
       if (quizQuestion < content.quiz.questions.length - 1) {
@@ -453,13 +433,18 @@ function App() {
       return;
     }
 
-    if (step < screen.special) setStep((current) => current + 1);
+    if (step < screen.video) setStep((current) => current + 1);
   }
 
   function goBack() {
     if (step === screen.quiz && quizPhase === 'review') {
       setQuizPhase('questions');
       setQuizQuestion(content.quiz.questions.length - 1);
+      return;
+    }
+
+    if (step === screen.quiz && quizQuestion === 0) {
+      setStep(quizReturnStep);
       return;
     }
 
@@ -472,12 +457,26 @@ function App() {
   }
 
   function answerNoToProposal() {
-    if (proposalStage < content.proposal.stages.length - 1) {
-      setProposalStage((current) => current + 1);
-      return;
-    }
-
     setProposalDeclined(true);
+  }
+
+  function trackInteraction(event) {
+    if (
+      !unlocked
+      || adminMode
+      || interactionEvents.current.length >= maxInteractionEvents
+      || !(event.target instanceof Element)
+    ) return;
+
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+
+    const screenName = Object.keys(screen).find((name) => screen[name] === step) || `step-${step}`;
+    interactionEvents.current.push({
+      screen: screenName,
+      action: (button.getAttribute('aria-label') || button.innerText).trim().slice(0, 160),
+      occurredAt: new Date().toISOString(),
+    });
   }
 
   function chooseQuizAnswer(answer) {
@@ -496,7 +495,7 @@ function App() {
       const response = await fetch('/api/responses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: quizAnswers }),
+        body: JSON.stringify({ answers: quizAnswers, interactions: interactionEvents.current }),
       });
       const result = await response.json();
 
@@ -505,7 +504,7 @@ function App() {
         return;
       }
 
-      setStep(screen.apology);
+      setStep(quizNextStep);
     } catch (error) {
       console.error('Unable to save quiz responses', error);
       setQuizSaveError(content.quiz.saveError);
@@ -541,7 +540,9 @@ function App() {
     }
   }
 
-  function startQuiz() {
+  function startQuiz(returnStep = screen.extras, nextStep = screen.extras) {
+    setQuizReturnStep(returnStep);
+    setQuizNextStep(nextStep);
     setQuizQuestion(0);
     setQuizAnswers(Array(content.quiz.questions.length).fill(null));
     setQuizPhase('questions');
@@ -562,7 +563,8 @@ function App() {
     setQuizQuestion(0);
     setQuizAnswers(Array(content.quiz.questions.length).fill(null));
     setQuizPhase('questions');
-    setEnvelopeOpen(false);
+    setQuizReturnStep(screen.everything);
+    setQuizNextStep(screen.loveNotes);
     setForgiveness(0);
     setMemory(content.memory.suggested);
     setCareChoice('');
@@ -651,7 +653,7 @@ function App() {
         ))}
       </div>
 
-      <div className="app-content">
+      <div className="app-content" onClickCapture={trackInteraction}>
         <header className="app-header">
           <p className="header-text">{content.header}</p>
           {unlocked && !adminMode && (
@@ -694,7 +696,10 @@ function App() {
             <div className="proposal-screen">
               <div className="section-kicker">{content.proposal.kicker}</div>
               <Bears />
-              <h1 className="screen-title">{content.proposal.stages[proposalStage].title}</h1>
+              <h1 className="screen-title">Golu, will you be mine? 🥺</h1>
+              <p className="proposal-progress">
+                {content.proposal.slideProgress(proposalStage + 1, content.proposal.stages.length)}
+              </p>
               <p className="expansion-lead">{content.proposal.stages[proposalStage].message}</p>
               {proposalDeclined ? (
                 <>
@@ -709,21 +714,33 @@ function App() {
                 </>
               ) : (
                 <>
-                  <div className="proposal-actions">
-                    <button className="nav-button nav-primary" type="button" onClick={() => setStep(screen.love)}>
-                      {content.proposal.yes}
+                  {proposalStage > 0 && (
+                    <button
+                      className="proposal-stage-back"
+                      type="button"
+                      onClick={() => setProposalStage((current) => current - 1)}
+                    >
+                      {content.proposal.previousSlide}
                     </button>
+                  )}
+                  <div className="proposal-actions">
+                    {proposalStage < content.proposal.stages.length - 1 ? (
+                      <button
+                        className="nav-button nav-primary"
+                        type="button"
+                        onClick={() => setProposalStage((current) => current + 1)}
+                      >
+                        {content.proposal.nextSlide}
+                      </button>
+                    ) : (
+                      <button className="nav-button nav-primary" type="button" onClick={() => setStep(screen.love)}>
+                        {content.proposal.yes}
+                      </button>
+                    )}
                     <button className="nav-button nav-secondary" type="button" onClick={answerNoToProposal}>
                       {content.proposal.no}
                     </button>
                   </div>
-                  <button
-                    className="proposal-later"
-                    type="button"
-                    onClick={() => setStep(screen.apology)}
-                  >
-                    {content.proposal.later}
-                  </button>
                 </>
               )}
             </div>
@@ -749,6 +766,7 @@ function App() {
                   <p className="quiz-progress">{content.quiz.progress(quizQuestion + 1, content.quiz.questions.length)}</p>
                   <div className="quiz-card">
                     <h2>{currentQuestion.prompt}</h2>
+                    {currentQuestion.description && <p className="quiz-description">{currentQuestion.description}</p>}
                     <div className="quiz-options" role="group" aria-label={currentQuestion.prompt}>
                       {currentQuestion.options.map((option, index) => (
                         <button
@@ -872,32 +890,6 @@ function App() {
                 <span aria-hidden="true">♡</span>
                 <p>{memory.trim() || content.memory.preview}</p>
               </article>
-            </div>
-          )}
-
-          {step === screen.envelope && (
-            <div className="envelope-screen">
-              <div className="section-kicker">{content.envelope.kicker}</div>
-              <h1 className="screen-title">{content.envelope.heading}</h1>
-              <Envelope isOpen={envelopeOpen} onOpen={() => setEnvelopeOpen(true)} />
-            </div>
-          )}
-
-          {step === screen.letter && (
-            <div className="letter-screen">
-              <article className="letter-card">
-                <h1 className="letter-eyebrow">{content.letter.eyebrow}</h1>
-                <div className="letter-divider"><span>♥</span></div>
-                <p className="letter-greeting">{content.letter.greeting}</p>
-                {content.letter.paragraphs.map((paragraph) => (
-                  <p className="letter-paragraph" key={paragraph}>{paragraph}</p>
-                ))}
-                <p className="letter-closing">{content.letter.closing}</p>
-                <div className="letter-signoff" aria-hidden="true">🐻‍❄️</div>
-              </article>
-              <button className="note-button" type="button">
-                {content.letter.note}
-              </button>
             </div>
           )}
 
@@ -1035,11 +1027,9 @@ function App() {
                         startQuiz();
                       } else {
                         setStep(
-                          card.id === 'letter'
-                            ? screen.letter
-                            : card.id === 'video'
-                              ? screen.video
-                              : screen.special,
+                          card.id === 'video'
+                            ? screen.video
+                            : screen.special,
                         );
                       }
                     }}

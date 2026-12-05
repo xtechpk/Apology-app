@@ -7,6 +7,7 @@ const responseTtlSeconds = 48 * 60 * 60;
 const adminAttemptTtlSeconds = 15 * 60;
 const maxAdminAttempts = 5;
 const adminResponsePageSize = 50;
+const maxInteractionEvents = 1000;
 // Blob has no atomic counters, so rate limits are best-effort per function instance.
 const rateLimits = new Map();
 
@@ -18,6 +19,24 @@ function isValidAnswers(answers) {
       && answer >= 0
       && answer < quizQuestions[index].options.length
     ));
+}
+
+function isValidInteractions(interactions) {
+  return interactions === undefined || (
+    Array.isArray(interactions)
+    && interactions.length <= maxInteractionEvents
+    && interactions.every((interaction) => (
+      interaction
+      && typeof interaction.screen === 'string'
+      && interaction.screen.length > 0
+      && interaction.screen.length <= 40
+      && typeof interaction.action === 'string'
+      && interaction.action.trim().length > 0
+      && interaction.action.length <= 160
+      && typeof interaction.occurredAt === 'string'
+      && Number.isFinite(Date.parse(interaction.occurredAt))
+    ))
+  );
 }
 
 function isBlobConfigured() {
@@ -93,8 +112,12 @@ async function deleteExpiredResponses(responseBlobs, cutoff) {
 
 async function saveResponse(request, response) {
   const answers = request.body?.answers;
+  const interactions = request.body?.interactions;
   if (!isValidAnswers(answers)) {
     return response.status(400).json({ error: 'Please answer all quiz questions before saving.' });
+  }
+  if (!isValidInteractions(interactions)) {
+    return response.status(400).json({ error: 'The interaction log is invalid. Please try again.' });
   }
 
   const submissionLimit = checkRateLimit(request, 'submissions', 30);
@@ -109,6 +132,11 @@ async function saveResponse(request, response) {
     answers: quizQuestions.map((question, index) => ({
       question: question.prompt,
       answer: question.options[answers[index]],
+    })),
+    interactions: (interactions || []).map(({ screen, action, occurredAt }) => ({
+      screen,
+      action: action.trim(),
+      occurredAt,
     })),
   };
 

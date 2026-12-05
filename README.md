@@ -1,6 +1,6 @@
 # Apology & Forgiveness
 
-A mobile-first, nineteen-screen React experience built with Vite. It includes a playful proposal, a ten-question quiz, a heartfelt apology journey, a ready-to-edit note, a screen to choose what kind of support feels helpful, a video surprise, and gentle extras for spending time together.
+A mobile-first, seventeen-screen React experience built with Vite. It includes a playful proposal, an eleven-question quiz, a heartfelt apology journey, a screen to choose what kind of support feels helpful, a video surprise, and gentle extras for spending time together. The proposal respects a “no” without repeated prompts, and the quiz includes a question about respecting communication boundaries.
 The pink PIN-entry screen unlocks the experience with code `3661`.
 
 ## Run this project
@@ -31,7 +31,7 @@ https://apology-app-orpin.vercel.app/
 
 ## Quiz response storage
 
-When a respondent reviews their quiz and chooses to save it, the selected answers and submission time are stored in a private Vercel Blob store. Responses older than 48 hours are removed when the API is next accessed. No name or email is collected. Responses can be viewed by entering the administrator code in the app's PIN screen.
+When a respondent reviews their quiz and chooses to save it, the selected answers, anonymous button interactions from that visit, and submission time are stored in a private Vercel Blob store. Interaction logs are limited to 1,000 button clicks per submission. Responses older than 48 hours are removed when the API is next accessed. No name or email is collected. Responses can be viewed by entering the administrator code in the app's PIN screen.
 
 To enable this on Vercel:
 

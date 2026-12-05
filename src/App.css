@@ -1850,6 +1850,24 @@ button:focus-visible {
   margin: 0;
 }
 
+.proposal-progress {
+  margin: -3px 0 0;
+  color: #a34969;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+.proposal-stage-back {
+  align-self: flex-start;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: #9c6374;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .proposal-actions {
   display: flex;
   width: 100%;
@@ -1861,17 +1879,6 @@ button:focus-visible {
 .proposal-actions .nav-button {
   min-width: 0;
   flex: 1;
-}
-
-.proposal-later {
-  padding: 5px 10px;
-  border: 0;
-  background: transparent;
-  color: #9c6374;
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 .proposal-declined {
@@ -1918,6 +1925,15 @@ button:focus-visible {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 16px;
   line-height: 1.45;
+}
+
+.quiz-description {
+  margin: -4px 0 12px;
+  color: #896575;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
 }
 
 .quiz-options {
@@ -2051,6 +2067,40 @@ button:focus-visible {
 .admin-response time,
 .admin-empty {
   color: #896575;
+  font-size: 11px;
+}
+
+.interaction-log {
+  color: #805264;
+  font-size: 11px;
+}
+
+.interaction-log summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.interaction-log ol {
+  display: grid;
+  gap: 6px;
+  margin: 9px 0 0;
+  padding-left: 18px;
+}
+
+.interaction-log li {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.interaction-log li time,
+.interaction-log li span {
+  color: #896575;
+  font-size: 10px;
+}
+
+.interaction-log li strong {
+  color: #8f3e5b;
   font-size: 11px;
 }
 
