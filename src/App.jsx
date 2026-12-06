@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { quizQuestions } from './quiz.js';
 import './App.css';
 
-const recipientName = 'Daisy Saqlain';
+const recipientName = 'Rabia';
 
 const content = {
   header: 'His efforts !! 🥺❤️',
