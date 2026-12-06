@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { quizQuestions } from './quiz.js';
 import './App.css';
 
+const recipientName = 'Daisy Saqlain';
+
 const content = {
   header: 'His efforts !! 🥺❤️',
   bearDescription: 'A white bear and a brown bear hugging',
@@ -696,7 +698,7 @@ function App() {
             <div className="proposal-screen">
               <div className="section-kicker">{content.proposal.kicker}</div>
               <Bears />
-              <h1 className="screen-title">Golu, will you be mine? 🥺</h1>
+              <h1 className="screen-title">{recipientName}, will you be mine? 🥺</h1>
               <p className="proposal-progress">
                 {content.proposal.slideProgress(proposalStage + 1, content.proposal.stages.length)}
               </p>
